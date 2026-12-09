@@ -28,6 +28,13 @@ class VariationSwatches {
 
 	private static $tax_cache = array();
 
+	/**
+	 * Available variations already built in this request, by product ID.
+	 *
+	 * @var array
+	 */
+	private static $variations_cache = array();
+
 	public function __construct() {
 		add_action( 'wp_enqueue_scripts', array( $this, 'add_variation_swatches_scripts' ) );
 
@@ -111,9 +118,9 @@ class VariationSwatches {
 			'variation_switch_shape_style'         => 'circle',
 			'variation_switch_label_is_background' => 'yes',
 			'variation_switch_dropdown_to_button'  => 'yes',
-			'variation_switch_width'               => '16',
-			'variation_switch_height'              => '16',
-			'variation_image_width'                => '28',
+			'variation_switch_width'               => '35',
+			'variation_switch_height'              => '35',
+			'variation_image_width'                => '35',
 			'variation_image_height'               => '28',
 			'variation_switch_position'            => 'before_cart',
 			'variation_align_shop'                 => '',
@@ -422,6 +429,23 @@ class VariationSwatches {
 	}
 
 	/**
+	 * A product's available variations, built once per request.
+	 *
+	 * The loop form needs them, and so does each attribute's dropdown, so
+	 * without this a product with three attributes builds the list four times.
+	 *
+	 * @param \WC_Product_Variable $product Variable product.
+	 * @return array
+	 */
+	private static function get_available_variations( $product ) {
+		$id = $product->get_id();
+		if ( ! isset( self::$variations_cache[ $id ] ) ) {
+			self::$variations_cache[ $id ] = $product->get_available_variations();
+		}
+		return self::$variations_cache[ $id ];
+	}
+
+	/**
 	 * Change Variation Dropdown HTML
 	 *
 	 * @return HTML
@@ -434,7 +458,7 @@ class VariationSwatches {
 		$options               = $args['options'];
 		$product               = $args['product'];
 		$attribute             = $args['attribute'];
-		$get_variation_product = $product->get_available_variations();
+		$get_variation_product = self::get_available_variations( $product );
 
 		$terms = wc_get_product_terms( $product->get_id(), $attribute, array( 'fields' => 'all' ) );
 
@@ -726,12 +750,14 @@ class VariationSwatches {
 				$variation_class .= ' wopb-woo-default';
 				$default_woo      = true;
 			}
-			$available_variations = $product->get_available_variations();
-			$attributes           = $product->get_variation_attributes();
-			$attribute_keys       = array_keys( $attributes );
-			$data_variation       = '';
+			$attributes     = $product->get_variation_attributes();
+			$attribute_keys = array_keys( $attributes );
+			$data_variation = '';
 			if ( ! is_admin() ) {
-				$data_variation = 'data-product_variations="' . esc_attr( wp_json_encode( $available_variations ) ) . '"';
+				// Like WooCommerce's own form: above the threshold, variations load by AJAX instead of in the page.
+				$threshold            = (int) apply_filters( 'woocommerce_ajax_variation_threshold', 30, $product );
+				$available_variations = count( $product->get_children() ) <= $threshold ? self::get_available_variations( $product ) : false;
+				$data_variation       = 'data-product_variations="' . esc_attr( wp_json_encode( $available_variations ) ) . '"';
 			}
 			$html         .= '<div class="' . esc_attr( $variation_class ) . '" data-product_id="' . esc_attr( $product->get_id() ) . '" ' . $data_variation . '>';
 				$html     .= '<table class="variations" cellspacing="0">';
@@ -799,7 +825,7 @@ class VariationSwatches {
 		$quantity          = ! empty( $_POST['quantity'] ) ? wc_stock_amount( absint( sanitize_text_field( wp_unslash( $_POST['quantity'] ) ) ) ) : 1;
 		$product_status    = get_post_status( $product_id );
 		$variation_id      = ! empty( $_POST['variation_id'] ) ? absint( sanitize_text_field( wp_unslash( $_POST['variation_id'] ) ) ) : 0;
-		$variation         = ! empty( $_POST['variation'] ) ? array_map( 'sanitize_text_field', wp_unslash( (array) $_POST['variation'] ) ) : array();
+		$variation         = ! empty( $_POST['variation'] ) ? wopb_function()->sanitize_cart_variation( $product_id, $variation_id, map_deep( wp_unslash( $_POST['variation'] ), 'sanitize_text_field' ) ) : array();
 		$passed_validation = apply_filters( 'woocommerce_add_to_cart_validation', true, $product_id, $quantity, $variation_id, $variation );
 
 		if ( $passed_validation && false !== WC()->cart->add_to_cart( $product_id, $quantity, $variation_id, $variation ) && 'publish' === $product_status ) {
@@ -858,7 +884,6 @@ class VariationSwatches {
 		$variation_check = true;
 		$variation_id    = '';
 		foreach ( $get_variation_product as $available_variation ) {
-			$variation = new \WC_Product_Variation( $available_variation['variation_id'] );
 			if ( isset( $available_variation['attributes'][ 'attribute_' . strtolower( $attribute ) ] ) ) {
 				$attr_name = $available_variation['attributes'][ 'attribute_' . strtolower( $attribute ) ];
 				if (
@@ -876,7 +901,8 @@ class VariationSwatches {
 							$taxonomy_attribute->attribute_type == self::COLOR ||
 							$taxonomy_attribute->attribute_type == self::IMAGE
 						) &&
-						$variation->get_image_id( 'edit' ) != 0
+						// The variation's own image, without the parent product's fallback: what get_image_id( 'edit' ) reads.
+						0 !== (int) get_post_meta( $available_variation['variation_id'], '_thumbnail_id', true )
 					) {
 						break;
 					}
@@ -901,11 +927,11 @@ class VariationSwatches {
 		if ( 'wopb_variation_swatches' === $key ) {
 			$settings = wopb_function()->get_setting();
 			$css      = '.variations_form .wopb-variation-swatches .wopb-swatch {';
-				$css .= 'min-width: ' . absint( $settings['variation_switch_width'] ?? 16 ) . 'px;';
-				$css .= 'min-height: ' . absint( $settings['variation_switch_height'] ?? 16 ) . 'px;';
+				$css .= 'min-width: ' . absint( $settings['variation_switch_width'] ?? 35 ) . 'px;';
+				$css .= 'min-height: ' . absint( $settings['variation_switch_height'] ?? 35 ) . 'px;';
 			$css     .= '}';
 			$css     .= '.variations_form .wopb-variation-swatches .wopb-swatch img {';
-				$css .= 'width: ' . absint( $settings['variation_image_width'] ?? 28 ) . 'px;';
+				$css .= 'width: ' . absint( $settings['variation_image_width'] ?? 35 ) . 'px;';
 				$css .= 'height: ' . absint( $settings['variation_image_height'] ?? 28 ) . 'px;';
 			$css     .= '}';
 			if ( isset( $settings['variation_align_shop'] ) && in_array( $settings['variation_align_shop'], array( 'flex-start', 'center', 'flex-end' ), true ) ) {

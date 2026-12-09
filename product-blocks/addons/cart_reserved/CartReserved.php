@@ -26,7 +26,7 @@ class CartReserved {
 		add_action( 'wopb_save_settings', array( $this, 'generate_css' ), 10, 1 ); // CSS Generator
 
 		// Set Cookie If By Default Cookie Are Not Set
-		if ( ! isset( $_COOKIE['wopb_cart_reserved_timer'] ) && wopb_function()->get_setting( 'cart_reserved_time' ) ) {
+		if ( ! isset( $_COOKIE['wopb_cart_reserved_timer'] ) && absint( wopb_function()->get_setting( 'cart_reserved_time' ) ) ) {
 			$this->set_cookie_after_add_cart();
 		}
 	}
@@ -92,7 +92,8 @@ class CartReserved {
 	 * @since v.3.2.0
 	 */
 	public function content( $content = '' ) {
-		$reserved_time = wopb_function()->get_setting( 'cart_reserved_time' );
+		// Minutes; a stored non-numeric value would make the arithmetic below fatal on PHP 8, so it counts as off.
+		$reserved_time = absint( wopb_function()->get_setting( 'cart_reserved_time' ) );
 		if (
 			WC()->cart->is_empty() ||
 			! $reserved_time ||

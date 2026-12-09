@@ -122,17 +122,17 @@ function wopb_get_variation_swatches_settings( $config ) {
 										'variation_switch_width' => array(
 											'type'    => 'number',
 											'label'   => __( 'Width (PX)', 'product-blocks' ),
-											'default' => __( '16', 'product-blocks' ),
+											'default' => __( '35', 'product-blocks' ),
 										),
 										'variation_switch_height' => array(
 											'type'    => 'number',
 											'label'   => __( 'Height (PX)', 'product-blocks' ),
-											'default' => __( '16', 'product-blocks' ),
+											'default' => __( '35', 'product-blocks' ),
 										),
 										'variation_image_width' => array(
 											'type'    => 'number',
 											'label'   => __( 'Image Width (PX)', 'product-blocks' ),
-											'default' => __( '28', 'product-blocks' ),
+											'default' => __( '35', 'product-blocks' ),
 										),
 										'variation_image_height' => array(
 											'type'    => 'number',

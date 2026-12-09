@@ -1183,3 +1183,87 @@ div del, div ins {
 .wopb-filter-navigation .flexMenu-popup {
     z-index: 10;
 }
+
+/* Add to cart notification, bottom right */
+.wopb-toast-wrap {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 999999;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+    max-width: calc(100vw - 40px);
+    pointer-events: none;
+}
+.wopb-toast {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 400px;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 14px 14px 14px 16px;
+    border-left: 4px solid #1e9e4a;
+    border-radius: 6px;
+    background: #fff;
+    color: #1d2327;
+    font-size: 14px;
+    line-height: 1.45;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    pointer-events: auto;
+}
+.wopb-toast.wopb-toast-show {
+    opacity: 1;
+    transform: none;
+}
+.wopb-toast-error {
+    border-left-color: #d63638;
+}
+.wopb-toast-text {
+    flex: 1;
+}
+.wopb-toast-link {
+    flex-shrink: 0;
+    font-weight: 600;
+    color: inherit;
+    text-decoration: underline;
+    white-space: nowrap;
+}
+.wopb-toast-close {
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0 4px;
+    border: 0;
+    background: none;
+    color: #757575;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: none;
+}
+.wopb-toast-close:hover {
+    color: #1d2327;
+    background: none;
+}
+@media (max-width: 480px) {
+    .wopb-toast-wrap {
+        right: 10px;
+        bottom: 10px;
+        left: 10px;
+        max-width: none;
+        align-items: stretch;
+    }
+    .wopb-toast {
+        width: auto;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .wopb-toast {
+        transition: none;
+    }
+}

@@ -945,7 +945,7 @@ class SizeChart {
 	public function generate_css( $key ) {
 		if ( 'wopb_size_chart' === $key && method_exists( wopb_function(), 'convert_css' ) ) {
 			$settings  = wopb_function()->get_setting();
-			$btn_style = array_merge( $settings['size_chart_btn_typo'], $settings['size_chart_btn_bg'] );
+			$btn_style = array_merge( (array) ( ! empty( $settings['size_chart_btn_typo'] ) ? $settings['size_chart_btn_typo'] : array() ), (array) ( ! empty( $settings['size_chart_btn_bg'] ) ? $settings['size_chart_btn_bg'] : array() ) );
 
 			$css      = '#wopb-chart-modal-btn {';
 				$css .= wopb_function()->convert_css( 'general', $btn_style );

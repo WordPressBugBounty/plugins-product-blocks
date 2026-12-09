@@ -269,7 +269,7 @@ class Product_Grid_2 {
 							$image_data     .= '</div>';
 						} elseif ( $product->get_stock_status() === 'instock' && $attr['showInStock'] ) {
 							$image_data     .= '<div class="wopb-product-instock">';
-								$image_data .= '<span>' . esc_html__( 'In Stock', 'product-blocks' ) . '</span>';
+								$image_data .= '<span>' . esc_html( wopb_function()->in_stock_label( $product ) ) . '</span>';
 							$image_data     .= '</div>';
 						}
 

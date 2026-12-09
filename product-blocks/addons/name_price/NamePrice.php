@@ -402,7 +402,7 @@ class NamePrice {
 	public function loop_add_to_cart_link( $link, $product, $args ) {
 		$product_id    = $product->get_id();
 		$data          = $this->get_data( $product_id );
-		$name_price    = $data['enable'];
+		$name_price    = 'yes' === $data['enable'];
 		$price_min     = $data['min'];
 		$price_max     = $data['max'];
 		$price_chunk   = $data['chunk'];
@@ -410,11 +410,9 @@ class NamePrice {
 		$price_suggest = $data['suggested'];
 
 		if ( $name_price && ( $price_suggest || $price_min || $price_max || ! empty( $price_chunk ) ) ) {
-			return str_replace(
-				array( 'href="?add-to-cart=' . $product_id . '"', 'add_to_cart_button', 'ajax_add_to_cart' ),
-				array( 'href="' . esc_url( get_permalink( $product_id ) ) . '"', '', '' ),
-				$link
-			);
+			// The shopper picks the price on the product page, so link there; blocks print a full add-to-cart URL.
+			$link = preg_replace( '/href="[^"]*"/', 'href="' . esc_url( get_permalink( $product_id ) ) . '"', $link, 1 );
+			return str_replace( array( 'add_to_cart_button', 'ajax_add_to_cart' ), '', $link );
 		}
 		return $link;
 	}
@@ -602,7 +600,7 @@ class NamePrice {
 	public function generate_css( $key ) {
 		if ( 'wopb_name_price' === $key ) {
 			$settings          = wopb_function()->get_setting();
-			$price_split_style = array_merge( $settings['name_price_split_typo'], $settings['name_price_split_bg'] );
+			$price_split_style = array_merge( (array) ( ! empty( $settings['name_price_split_typo'] ) ? $settings['name_price_split_typo'] : array() ), (array) ( ! empty( $settings['name_price_split_bg'] ) ? $settings['name_price_split_bg'] : array() ) );
 
 			$css      = '.wopb-name-price-wrapper .wopb-name-price-label{';
 				$css .= wopb_function()->convert_css( 'general', $settings['name_price_lvl_typo'] );

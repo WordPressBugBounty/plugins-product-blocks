@@ -35,6 +35,15 @@
     line-height: normal;
     background: unset;
 }
+/* Single product page: swatches go under the attribute label. */
+.single-product .variations_form:not(.wopb-loop-variations-form) table.variations:has(.wopb-variation-swatches) th.label,
+.single-product .variations_form:not(.wopb-loop-variations-form) table.variations:has(.wopb-variation-swatches) td.value {
+    display: block;
+    width: 100%;
+}
+.single-product .variations_form:not(.wopb-loop-variations-form) table.variations:has(.wopb-variation-swatches) th.label {
+    margin: 0 0 5px;
+}
 
 .wopb-variation-swatches .wopb-swatch{
     margin-top: 5px;
@@ -83,16 +92,25 @@
 }
 
 .wopb-variation-swatches .wopb-swatch-color.selected {
-    border: 1px solid #070707;
+    border: 3px solid #070707;
 }
 .wopb-variation-swatches .wopb-swatch-image {
     background: #EAEAEA;
 }
-.wopb-variation-swatches .wopb-swatch-image img {
-    padding: 2px;
+/* The image covers the whole swatch, whatever the swatch size setting. */
+.variations_form .wopb-variation-swatches .wopb-swatch.wopb-swatch-image img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    padding: 0;
+    margin: 0;
+    object-fit: cover;
+    border-radius: inherit;
 }
 .wopb-variation-swatches .wopb-swatch-image.selected img {
-    border: 1px solid #070707;
+    border: 3px solid #070707;
 }
 
 ul.products li .wopb-loop-variations-form .wopb-variation-swatches .wopb-swatch img {
@@ -238,4 +256,7 @@ ul.products li .wopb-loop-variations-form .wopb-variation-swatches .wopb-swatch 
 }
 .wopb-variation-init .reset_variations {
     margin: 5px 0 0 0 !important;
+}
+.wopb-swatch-label-value {
+    font-weight: normal;
 }

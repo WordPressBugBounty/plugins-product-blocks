@@ -187,8 +187,10 @@
     // ------------------------
     $(document).on("click",".wopb-add-to-cart.ajax_add_to_cart",function(e) {
         const that = $(this);
-        if (!that.parent('.wopb-cart-action').hasClass('wopb-active')) {
-            e.preventDefault();
+        // Always stay in the popup: following the link would leave the page and abort the request.
+        e.preventDefault();
+        if (that.hasClass('loading')) {
+            return;
         }
         let compareWrapper = that.parents('.wopb-compare-table:first')
         let quantity = compareWrapper.find('.wopb-compare-item-' + that.data('postid') + ' .wopb-qty-wrap .wopb-qty').val()
@@ -205,7 +207,13 @@
                 that.addClass('loading');
             },
             success: function(data) {
+                if (!data || !data.success) {
+                    return;
+                }
                 that.parent('.wopb-cart-action').addClass('wopb-active');
+                // Refresh mini carts. No button is passed, so WooCommerce adds no "View cart" link of its own.
+                document.dispatchEvent(new CustomEvent('wc-blocks_added_to_cart'));
+                $(document.body).trigger('added_to_cart', [data.fragments || {}, data.cart_hash || '']);
             },
             complete:function() {
                 that.removeClass('loading');

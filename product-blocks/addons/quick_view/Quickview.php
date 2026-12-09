@@ -61,6 +61,7 @@ class Quickview {
 	 * @return STRING
 	 */
 	public function get_grid_quick_view( $output, $post, $post_id, $position = '' ) {
+		$this->enqueue_quickview_assets();
 		$modal_wrapper_class  = 'wopb-quick-view-wrapper wopb-layout-' . wopb_function()->get_setting( 'quick_view_layout' );
 		$click_action_setting = wopb_function()->get_setting( 'quick_view_click_action' );
 		$modal_wrapper_class .= ( 'right_sidebar' === $click_action_setting || 'left_sidebar' === $click_action_setting ) ? ' wopb-sidebar-wrap wopb-' . $click_action_setting : '';
@@ -97,6 +98,10 @@ class Quickview {
 	 * @since v.2.1.8
 	 */
 	public function add_quickview_scripts() {
+		// WooCommerce's gallery and variation scripts stay global: WooCommerce prints their settings
+		// (wc_single_product_params) in the head, which a script enqueued mid-page misses.
+		// Slick and the Quick View script are only registered here and enqueued by
+		// enqueue_quickview_assets() when a page actually prints a Quick View button.
 		wp_enqueue_script( 'wc-add-to-cart-variation' );
 		wp_enqueue_script( 'wc-single-product' );
 		wp_enqueue_script( 'flexslider' );
@@ -104,10 +109,10 @@ class Quickview {
 		wp_enqueue_style( 'wopb-modal-css', WOPB_URL . 'assets/css/modal.min.css', array(), WOPB_VER );
 		wp_enqueue_style( 'wopb-animation-css', WOPB_URL . 'assets/css/animation.min.css', array(), WOPB_VER );
 		wp_enqueue_style( 'wopb-quickview-style', WOPB_URL . 'addons/quick_view/css/quick_view.min.css', array(), WOPB_VER );
-		wp_enqueue_style( 'wopb-slick-style', WOPB_URL . 'assets/css/slick.css', array(), WOPB_VER );
-		wp_enqueue_style( 'wopb-slick-theme-style', WOPB_URL . 'assets/css/slick-theme.css', array(), WOPB_VER );
-		wp_enqueue_script( 'wopb-slick-script', WOPB_URL . 'assets/js/slick.min.js', array( 'jquery' ), WOPB_VER, true );
-		wp_enqueue_script( 'wopb-quickview', WOPB_URL . 'addons/quick_view/js/quickview.js', array( 'jquery', 'wp-api-fetch' ), WOPB_VER, true );
+		wp_register_style( 'wopb-slick-style', WOPB_URL . 'assets/css/slick.css', array(), WOPB_VER );
+		wp_register_style( 'wopb-slick-theme-style', WOPB_URL . 'assets/css/slick-theme.css', array(), WOPB_VER );
+		wp_register_script( 'wopb-slick-script', WOPB_URL . 'assets/js/slick.min.js', array( 'jquery' ), WOPB_VER, true );
+		wp_register_script( 'wopb-quickview', WOPB_URL . 'addons/quick_view/js/quickview.js', array( 'jquery' ), WOPB_VER, true ); // quickview.js does not use wp.apiFetch.
 
 		wp_localize_script(
 			'wopb-quickview',
@@ -118,6 +123,28 @@ class Quickview {
 				'isVariationSwitchActive' => wopb_function()->get_setting( 'wopb_variation_swatches' ),
 			)
 		);
+	}
+
+	/**
+	 * Enqueue the Quick View scripts once a button is printed
+	 *
+	 * Called from the button builders, so pages without a Quick View button don't load Slick.
+	 * Scripts enqueued while the page renders print in the footer.
+	 *
+	 * @since 4.6.5
+	 * @return void
+	 */
+	public function enqueue_quickview_assets() {
+		if ( is_admin() || wp_script_is( 'wopb-quickview', 'enqueued' ) ) {
+			return;
+		}
+		if ( ! wp_script_is( 'wopb-quickview', 'registered' ) ) {
+			$this->add_quickview_scripts();
+		}
+		wp_enqueue_style( 'wopb-slick-style' );
+		wp_enqueue_style( 'wopb-slick-theme-style' );
+		wp_enqueue_script( 'wopb-slick-script' );
+		wp_enqueue_script( 'wopb-quickview' );
 	}
 
 
@@ -690,6 +717,7 @@ class Quickview {
 	 */
 	public function get_quick_view( $params = array() ) {
 		if ( wopb_function()->get_setting( 'quickview_mobile_disable' ) !== 'yes' || ! wp_is_mobile() ) {
+			$this->enqueue_quickview_assets();
 			$output = '';
 
 			$modal_wrapper_class        = 'wopb-quick-view-wrapper wopb-layout-' . wopb_function()->get_setting( 'quick_view_layout' );
@@ -851,8 +879,8 @@ class Quickview {
 	public function generate_css( $key ) {
 		if ( 'wopb_quickview' === $key ) {
 			$settings = wopb_function()->get_setting();
-			$btn_style = array_merge( $settings['quick_view_btn_typo'], $settings['quick_view_btn_bg'] );
-			$modal_btn_style = array_merge( $settings['quick_view_modal_btn_typo'], $settings['quick_view_modal_btn_bg'] );
+			$btn_style = array_merge( (array) ( ! empty( $settings['quick_view_btn_typo'] ) ? $settings['quick_view_btn_typo'] : array() ), (array) ( ! empty( $settings['quick_view_btn_bg'] ) ? $settings['quick_view_btn_bg'] : array() ) );
+			$modal_btn_style = array_merge( (array) ( ! empty( $settings['quick_view_modal_btn_typo'] ) ? $settings['quick_view_modal_btn_typo'] : array() ), (array) ( ! empty( $settings['quick_view_modal_btn_bg'] ) ? $settings['quick_view_modal_btn_bg'] : array() ) );
 
 			$css = '';
 			$btn_align = wopb_function()->sanitize_css_keyword( $settings['quick_view_btn_align'] ?? '', array( 'flex-start', 'center', 'flex-end' ) );

@@ -50,7 +50,7 @@ class SocialShare {
 			$settings   = wopb_function()->get_setting();
 			$item_style = $settings['social_share_typo'];
 			if ( 'yes' !== $settings['social_share_brand_show'] ) {
-				$item_style = array_merge( $settings['social_share_typo'], $settings['social_share_bg'] );
+				$item_style = array_merge( (array) ( ! empty( $settings['social_share_typo'] ) ? $settings['social_share_typo'] : array() ), (array) ( ! empty( $settings['social_share_bg'] ) ? $settings['social_share_bg'] : array() ) );
 			}
 
 			$css      = '.wopb-social-share-wrapper .wopb-share-items{gap: ' . wopb_function()->sanitize_css_number( $settings['social_share_gap'] ) . 'px;}';

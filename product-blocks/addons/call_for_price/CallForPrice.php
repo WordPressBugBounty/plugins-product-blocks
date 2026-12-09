@@ -316,8 +316,8 @@ class CallForPrices {
 
 		if ( 'wopb_call_for_price' === $key && method_exists( wopb_function(), 'convert_css' ) ) {
 			$settings         = wopb_function()->get_setting();
-			$single_btn_style = array_merge( $settings['call_btn_typo_single'], $settings['call_btn_bg_single'] );
-			$shop_btn_style   = array_merge( $settings['call_btn_typo_shop'], $settings['call_btn_bg_shop'] );
+			$single_btn_style = array_merge( (array) ( ! empty( $settings['call_btn_typo_single'] ) ? $settings['call_btn_typo_single'] : array() ), (array) ( ! empty( $settings['call_btn_bg_single'] ) ? $settings['call_btn_bg_single'] : array() ) );
+			$shop_btn_style   = array_merge( (array) ( ! empty( $settings['call_btn_typo_shop'] ) ? $settings['call_btn_typo_shop'] : array() ), (array) ( ! empty( $settings['call_btn_bg_shop'] ) ? $settings['call_btn_bg_shop'] : array() ) );
 
 			/* Single product page button style */
 			$css      = '.wopb-call-to-action.wopb-call-price-single-btn{';

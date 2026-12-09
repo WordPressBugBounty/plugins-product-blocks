@@ -76,7 +76,7 @@ class Blocks {
 		$quantity    = isset( $_POST['quantity'] ) ? sanitize_text_field( wp_unslash( $_POST['quantity'] ) ) : '';
 		$variationId = isset( $_POST['variationId'] ) ? sanitize_text_field( wp_unslash( $_POST['variationId'] ) ) : '';
 
-		$variation = isset( $_POST['variation'] ) ? array_map( 'sanitize_text_field', wp_unslash( $_POST['variation'] ) ) : array();
+		$variation = isset( $_POST['variation'] ) ? wopb_function()->sanitize_cart_variation( $product_id, $variationId, map_deep( wp_unslash( $_POST['variation'] ), 'sanitize_text_field' ) ) : array();
 
 		$cart_type = isset( $_POST['cartType'] ) ? sanitize_text_field( wp_unslash( $_POST['cartType'] ) ) : '';
 
@@ -89,8 +89,21 @@ class Blocks {
 				WC()->cart->empty_cart();
 			}
 			$passed_validation = apply_filters( 'woocommerce_add_to_cart_validation', true, $product_id, $quantity, $variationId, $variation );
-			if ( $passed_validation ) {
-				WC()->cart->add_to_cart( $product_id, $quantity, $variationId, $variation );
+			$cart_item_key     = $passed_validation ? WC()->cart->add_to_cart( $product_id, $quantity, $variationId, $variation ) : false;
+
+			if ( ! $cart_item_key ) {
+				// Send WooCommerce's reason (out of stock, sold individually...) and keep it off the next page.
+				$messages = array();
+				foreach ( wc_get_notices( 'error' ) as $notice ) {
+					$text = is_array( $notice ) && isset( $notice['notice'] ) ? $notice['notice'] : $notice;
+					// Plain text: the toast inserts it with .text(), so entities such as &#8217; must be decoded here.
+					$text = trim( html_entity_decode( wp_strip_all_tags( (string) $text ), ENT_QUOTES, get_bloginfo( 'charset' ) ) );
+					if ( '' !== $text ) {
+						$messages[] = $text;
+					}
+				}
+				wc_clear_notices();
+				wp_send_json_error( $messages ? implode( ' ', $messages ) : __( 'The product could not be added to the cart. Please try again.', 'product-blocks' ) );
 			}
 
 			$wopb_buffer_level_1 = ob_get_level();
@@ -114,6 +127,10 @@ class Blocks {
 				),
 				'cart_hash' => WC()->cart->get_cart_hash(),
 				'success'   => true,
+				/* translators: %s: Product name. */
+				'notice'    => sprintf( __( '“%s” has been added to your cart.', 'product-blocks' ), html_entity_decode( wp_strip_all_tags( get_the_title( $variationId ? $variationId : $product_id ) ), ENT_QUOTES, get_bloginfo( 'charset' ) ) ),
+				'cart_url'  => wc_get_cart_url(),
+				'cart_text' => __( 'View cart', 'product-blocks' ),
 			);
 
 			wp_send_json( $data );
@@ -225,7 +242,9 @@ class Blocks {
 	 * Blocks a public AJAX request may render: those of a widget block, or of a post the visitor may read
 	 *
 	 * The three callbacks below answer visitors, so a draft, private or password-protected post, a post of a
-	 * type with no public page, an inactive widget, or an ID that doesn't exist, gives nothing.
+	 * type with no public page, an inactive widget, or an ID that doesn't exist, gives nothing. Builder
+	 * templates, synced patterns (`wp_block`) and saved templates are the exception to "no public page":
+	 * their blocks render inside public pages, so a grid placed in one keeps its pagination, load more and filter.
 	 *
 	 * @since 4.6.0
 	 * @param string|int $post_id         Post that holds the block.
@@ -248,8 +267,10 @@ class Blocks {
 		if ( ! $post || ! has_blocks( $post->post_content ) ) {
 			return array();
 		}
-		// A post type with no public page, such as a custom one for internal data, has no blocks to show visitors. The Builder renders on public pages, so it stays.
-		if ( 'wopb_builder' !== $post->post_type && ! is_post_type_viewable( $post->post_type ) ) {
+		// A post type with no public page, such as a custom one for internal data, has no blocks to show visitors.
+		// Builder templates, synced patterns and saved templates have no page of their own but render inside public pages, so they stay.
+		$embedded_types = array( 'wopb_builder', 'wp_block', 'wopb_templates' );
+		if ( ! in_array( $post->post_type, $embedded_types, true ) && ! is_post_type_viewable( $post->post_type ) ) {
 			return array();
 		}
 		if ( 'publish' !== $post->post_status && ! current_user_can( 'edit_post', $post->ID ) ) {
@@ -259,6 +280,33 @@ class Blocks {
 			return array();
 		}
 		return parse_blocks( $post->post_content );
+	}
+
+	/**
+	 * Blocks of the active theme's published templates and template parts
+	 *
+	 * A grid placed with the Site Editor (page template, header, archive template) lives in a
+	 * `wp_template` or `wp_template_part`, not in the page whose ID the browser sends. When the block
+	 * is not in that page, the AJAX callbacks look here. Only the active theme's published templates
+	 * are read; their blocks render on public pages anyway.
+	 *
+	 * @since 4.6.5
+	 * @return array Parsed blocks of every template and template part that holds a WowStore block.
+	 */
+	private function get_template_blocks() {
+		if ( ! function_exists( 'get_block_templates' ) || ! wp_is_block_theme() ) {
+			return array();
+		}
+		$blocks = array();
+		foreach ( array( 'wp_template', 'wp_template_part' ) as $template_type ) {
+			foreach ( get_block_templates( array(), $template_type ) as $template ) {
+				if ( 'publish' !== $template->status || false === strpos( (string) $template->content, '<!-- wp:product-blocks/' ) ) {
+					continue;
+				}
+				$blocks = array_merge( $blocks, parse_blocks( $template->content ) );
+			}
+		}
+		return $blocks;
 	}
 
 	/**
@@ -306,6 +354,10 @@ class Blocks {
 			$blocks                = $this->get_ajax_blocks( $postId, $widgetBlockId );
 			if ( $blocks ) {
 				$this->block_return( $blocks, $paged, $blockId, $blockRaw, $blockName, $builder, $params );
+			}
+			// Not in the page: the grid may sit in a Site Editor template or template part.
+			if ( ! $widgetBlockId ) {
+				$this->block_return( $this->get_template_blocks(), $paged, $blockId, $blockRaw, $blockName, $builder, $params );
 			}
 		}
 	}
@@ -447,6 +499,10 @@ class Blocks {
 			if ( $blocks ) {
 				$this->filter_block_return( $blocks, $blockId, $blockRaw, $blockName, $params );
 			}
+			// Not in the page: the grid may sit in a Site Editor template or template part.
+			if ( ! $widgetBlockId ) {
+				$this->filter_block_return( $this->get_template_blocks(), $blockId, $blockRaw, $blockName, $params );
+			}
 		}
 	}
 
@@ -486,6 +542,10 @@ class Blocks {
 			$blocks = $this->get_ajax_blocks( $postId, $widgetBlockId );
 			if ( $blocks ) {
 				$this->block_return( $blocks, $paged, $blockId, $blockRaw, $blockName, $builder, $params, $isSearch, $archive_builder );
+			}
+			// Not in the page: the grid may sit in a Site Editor template or template part.
+			if ( ! $widgetBlockId ) {
+				$this->block_return( $this->get_template_blocks(), $paged, $blockId, $blockRaw, $blockName, $builder, $params, $isSearch, $archive_builder );
 			}
 		}
 	}

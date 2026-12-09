@@ -1480,10 +1480,10 @@ class Compare {
 	public function generate_css( $key ) {
 		if ( 'wopb_compare' === $key ) {
 			$settings         = wopb_function()->get_setting();
-			$shop_btn_style   = array_merge( $settings['compare_btn_typo_shop'], $settings['compare_btn_bg_shop'] );
-			$single_btn_style = array_merge( $settings['compare_btn_typo_single'], $settings['compare_btn_bg_single'] );
-			$nav_btn_style    = array_merge( $settings['compare_btn_typo_nav'], $settings['compare_btn_bg_nav'] );
-			$table_cart_style = array_merge( $settings['compare_tbl_cart_btn_typo'], $settings['compare_tbl_cart_btn_bg'] );
+			$shop_btn_style   = array_merge( (array) ( ! empty( $settings['compare_btn_typo_shop'] ) ? $settings['compare_btn_typo_shop'] : array() ), (array) ( ! empty( $settings['compare_btn_bg_shop'] ) ? $settings['compare_btn_bg_shop'] : array() ) );
+			$single_btn_style = array_merge( (array) ( ! empty( $settings['compare_btn_typo_single'] ) ? $settings['compare_btn_typo_single'] : array() ), (array) ( ! empty( $settings['compare_btn_bg_single'] ) ? $settings['compare_btn_bg_single'] : array() ) );
+			$nav_btn_style    = array_merge( (array) ( ! empty( $settings['compare_btn_typo_nav'] ) ? $settings['compare_btn_typo_nav'] : array() ), (array) ( ! empty( $settings['compare_btn_bg_nav'] ) ? $settings['compare_btn_bg_nav'] : array() ) );
+			$table_cart_style = array_merge( (array) ( ! empty( $settings['compare_tbl_cart_btn_typo'] ) ? $settings['compare_tbl_cart_btn_typo'] : array() ), (array) ( ! empty( $settings['compare_tbl_cart_btn_bg'] ) ? $settings['compare_tbl_cart_btn_bg'] : array() ) );
 			$css              = '';
 
 			/* Shop page button style */

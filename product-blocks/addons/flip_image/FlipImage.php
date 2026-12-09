@@ -66,6 +66,12 @@ class FlipImage {
 			return '';
 		}
 
+		if ( ! is_admin() ) {
+			if ( ! wp_script_is( 'wopb-flip-image-script', 'registered' ) ) {
+				$this->add_flip_image_scripts();
+			}
+			wp_enqueue_script( 'wopb-flip-image-script' );
+		}
 		return '<img class="wopb-flip-image wopb-' . esc_attr( $this->animation_type ) . '" alt="' . esc_attr( $product->get_name() ) . '" src="' . esc_url( $image_url ) . '" />';
 	}
 
@@ -78,7 +84,8 @@ class FlipImage {
 	public function add_flip_image_scripts() {
 		wp_enqueue_style( 'wopb-animation-css', WOPB_URL . 'assets/css/animation.min.css', array(), WOPB_VER );
 		wp_enqueue_style( 'wopb-flip-image-style', WOPB_URL . 'addons/flip_image/css/flip_image.min.css', array(), WOPB_VER );
-		wp_enqueue_script( 'wopb-flip-image-script', WOPB_URL . 'addons/flip_image/js/flip_image.js', array( 'jquery', 'wp-api-fetch' ), WOPB_VER, true );
+		// Enqueued by flip_image_callback() once a flip image is printed; flip_image.js does not use wp.apiFetch.
+		wp_register_script( 'wopb-flip-image-script', WOPB_URL . 'addons/flip_image/js/flip_image.js', array( 'jquery' ), WOPB_VER, true );
 	}
 
 

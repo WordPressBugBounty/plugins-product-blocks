@@ -116,7 +116,8 @@
                 if(selectedClass.length == 1) {
                     // variation image can come from size, image, color, or anything based on users creation.
                     // change variation image for any and all kind of variation match.
-                    let variations = JSON.parse(form.attr("data-product_variations"));
+                    // False when the product has too many variations to embed; found_variation then updates the image.
+                    let variations = JSON.parse(form.attr("data-product_variations") || "false") || [];
                     for (const i in variations) {
                         if (variations.hasOwnProperty(i)) {
                             if (selectedClass.attr('data-value') === variations[i].attributes[currentAttr] && variationId == variations[i].variation_id) {

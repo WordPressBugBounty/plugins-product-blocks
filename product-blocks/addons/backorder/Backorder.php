@@ -60,6 +60,9 @@ class Backorder {
 		// add column to order table in admin panel
 		add_filter( 'manage_edit-shop_order_columns', array( $this, 'add_column_in_order_listing_page' ), 10, 1 );
 		add_action( 'manage_shop_order_posts_custom_column', array( $this, 'set_order_type_column_value' ), 10, 2 );
+		// HPOS orders screen (WooCommerce > Orders with custom order tables).
+		add_filter( 'manage_woocommerce_page_wc-orders_columns', array( $this, 'add_column_in_order_listing_page' ), 10, 1 );
+		add_action( 'manage_woocommerce_page_wc-orders_custom_column', array( $this, 'set_order_type_column_value' ), 10, 2 );
 		add_action( 'wopb_save_settings', array( $this, 'generate_css' ), 10, 1 ); // CSS Generator
 	}
 
@@ -344,9 +347,10 @@ class Backorder {
 	 * @since v.1.0.7
 	 */
 	public function get_stock_html( $html, $product ) {
+		// Only replace the stock text once the product is really on backorder. A product that
+		// merely allows backorders but still has stock keeps WooCommerce's "10 in stock" text.
 		if (
-			( ( $product->managing_stock() && $product->get_backorders() === 'yes' ) ||
-			$product->is_on_backorder() ) &&
+			$product->is_on_backorder() &&
 			$this->is_active( $product ) &&
 			$product->is_purchasable()
 		) {
@@ -458,12 +462,16 @@ class Backorder {
 	 * @return HTML
 	 * @since v.1.0.7
 	 */
-	public function set_order_type_column_value( $column ) {
-		global $the_order;
+	public function set_order_type_column_value( $column, $order = null ) {
 		if ( 'wopb_order_page_order_type' === $column ) {
+			// HPOS passes the order; the legacy screen passes the post ID and sets $the_order.
+			global $the_order;
+			$order = $order instanceof \WC_Order ? $order : ( $order ? wc_get_order( $order ) : $the_order );
+			if ( ! $order instanceof \WC_Order ) {
+				return;
+			}
 			$has_item = false;
-			$items    = $the_order->get_items();
-			foreach ( $the_order->get_items() as $item ) {
+			foreach ( $order->get_items() as $item ) {
 				if ( $item->get_meta( 'wopb_backorder_item' ) === 'yes' ) {
 					$has_item = true;
 				}
@@ -661,7 +669,7 @@ class Backorder {
 	public function generate_css( $key ) {
 		if ( 'wopb_backorder' === $key && method_exists( wopb_function(), 'convert_css' ) ) {
 			$settings    = wopb_function()->get_setting();
-			$badge_style = array_merge( $settings['backorder_badge_typo'], $settings['backorder_badge_bg'] );
+			$badge_style = array_merge( (array) ( ! empty( $settings['backorder_badge_typo'] ) ? $settings['backorder_badge_typo'] : array() ), (array) ( ! empty( $settings['backorder_badge_bg'] ) ? $settings['backorder_badge_bg'] : array() ) );
 
 			$css      = '.wopb-backorder-remaining-label{';
 				$css .= wopb_function()->convert_css( 'general', $settings['backorder_remain_typo'] );

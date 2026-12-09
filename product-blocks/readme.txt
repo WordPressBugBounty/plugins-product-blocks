@@ -4,7 +4,7 @@ Tags: woocommerce builder, woocommerce blocks, woocommerce wishlist, variation s
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 4.6.5
+Stable tag: 4.6.6
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -231,39 +231,13 @@ WowStore needs WordPress 6.8 or newer, PHP 7.4 or newer and WooCommerce (see Min
 
 == External services ==
 
-WowStore uses these external services, including services operated by WPXPO. Browser requests expose IP address, browser details, and potentially referrer and service cookies; server requests expose the server IP and normal HTTP details.
+Browser requests reveal the visitor’s IP and browser details and may include a referrer or cookies. WordPress server requests reveal the server IP and may include the WordPress version and site URL.
 
-Free library content requires no WPXPO account. Pro library content requires the separate licensed WowStore Pro plugin. Public fonts and avatars require no provider account. Video and social services may require an account depending on the content or action. Configure external media and fonts only if you accept the provider's terms and privacy policy; use locally hosted media and system fonts to avoid those provider requests.
-
-* **WPXPO template and design library:** Provides remote catalogs, preview images, and selected block content for Template Kits and editor template libraries. Opening a library loads catalogs and previews before you click Import. Catalogs are cached locally for 5 days; a missing or expired cache triggers requests to https://wopb.wpxpo.com/wp-json/restapi/v2/wopbdata. Synchronize explicitly refreshes the catalogs. Free activation, Add-ons, and Overview do not load this service.
-
-Catalog requests send the catalog type (design, premade, or template). Selected imports send the content ID to https://wopb.wpxpo.com/wp-json/restapi/v2/ endpoints, plus a license key when supplied by the separate Pro plugin. Server requests expose the server IP address; WordPress's default HTTP User-Agent also includes the WordPress version and site URL. Free catalog requests do not send administrator names or email addresses, customer data, or orders.
-
-Displaying a preview contacts the image host listed by the catalog, even when the catalog is cached and no import is selected. Those browser requests expose the administrator's IP address and browser details, and may include a referrer or service cookies depending on browser policy. To avoid these library requests, do not open Template Kits or editor template libraries, synchronize catalogs, or import remote designs. [Terms](https://www.wpxpo.com/terms-and-conditions/) | [Privacy Policy](https://www.wpxpo.com/policy/privacy/)
-
-* **Gravatar (Automattic):** Off by default. WowStore's My Account and Archive Title (author archive) blocks load Gravatar avatars only when you turn on "Load Gravatar Avatars" in WowStore > Settings > General Settings and Settings > Discussion > Show Avatars is on; otherwise they show a local placeholder, or no avatar when Show Avatars is off. When enabled, each displayed avatar makes the visitor's browser request an image from gravatar.com, sending an MD5 or SHA-256 hash of the user's email address (not the plain address), the image size and default-image settings, and the visitor's IP address. Avatars from another local avatar provider are not affected. [Terms](https://wordpress.com/tos/) | [Privacy Policy](https://automattic.com/privacy/)
-
-* **Google Fonts (optional, off by default):** Enable Google Fonts in WowStore > Settings > General Settings to allow selected fonts to load from fonts.googleapis.com and fonts.gstatic.com in editor previews and on your site. Requests send the visitor's IP address, font families and styles to Google, without customer account or order data. Saved and imported designs do not enable this service. Turn the setting off and save to stop WowStore generating Google Fonts imports; reload open editors after changing it. System fonts and uploaded custom fonts remain available without this service. [Terms](https://policies.google.com/terms) | [Privacy Policy](https://policies.google.com/privacy)
-
-* **YouTube (Google):** Displays tutorials and configured video embeds from youtube.com when the player is rendered. The Overview tutorial opens its video on youtube.com in a new browser tab only after you click its video card; no YouTube player is embedded in the dashboard. For a Product Video add-on URL, WordPress also requests embed code from YouTube on your server when the product media renders. The add-on does not cache that embed response itself. Requests include the video URL or ID and player settings; YouTube may use cookies and process playback interactions. [Terms](https://www.youtube.com/t/terms) | [Privacy Policy](https://policies.google.com/privacy)
-
-* **Vimeo:** Displays Product Video add-on embeds and editor video previews from player.vimeo.com when the player is rendered. For a Vimeo URL, WordPress also requests embed code from vimeo.com on your server when the product media renders. The add-on does not cache that embed response itself. Requests include the video URL or ID and player settings; Vimeo may use cookies and process playback interactions. [Terms](https://vimeo.com/terms) | [Privacy Policy](https://vimeo.com/privacy)
-
-* **Other configured video and media hosts:** Product Video passes the merchant's configured URL to WordPress oEmbed, which may contact another supported provider or the URL's discovered embed endpoint to request player HTML. If no embed is available, the visitor's browser loads the configured MP4 URL; a configured remote fallback image also contacts its image host. These requests occur when the product media renders and can expose the configured URL, server or visitor IP address, browser details, and referrer to that host. Hosting files on your own site avoids a separate media provider. Provider availability follows your WordPress configuration; review the chosen host's Terms and Privacy Policy before configuring its URL. [WordPress embed providers](https://wordpress.org/documentation/article/embeds/)
-
-Social Share links contact the chosen service only when clicked, sending the product/page URL to open its sharing interface. No social tracking SDK is loaded and displaying links does not submit messages or posts.
-
-* Facebook and Messenger (Meta): facebook.com sharing and Messenger send dialogs. Messenger also receives a fixed Facebook application ID built into WowStore (not configurable), and the page URL as the redirect URL. [Terms](https://www.facebook.com/legal/terms) | [Privacy Policy](https://www.facebook.com/privacy/policy/).
-* X (Twitter): twitter.com sharing URL; [Terms](https://x.com/en/tos) | [Privacy Policy](https://x.com/en/privacy).
-* LinkedIn: linkedin.com; [Terms](https://www.linkedin.com/legal/user-agreement) | [Privacy Policy](https://www.linkedin.com/legal/privacy-policy).
-* Pinterest: pinterest.com; [Terms](https://policy.pinterest.com/en/terms-of-service) | [Privacy Policy](https://policy.pinterest.com/en/privacy-policy).
-* Reddit: reddit.com; [Terms](https://redditinc.com/policies/user-agreement) | [Privacy Policy](https://www.reddit.com/policies/privacy-policy).
-* WhatsApp (Meta): api.whatsapp.com; [Terms](https://www.whatsapp.com/legal/terms-of-service) | [Privacy Policy](https://www.whatsapp.com/legal/privacy-policy).
-* Skype (Microsoft): the legacy web.skype.com sharing link sends the page URL when opened. Call for Price can also hand a configured Skype identifier to an installed application using a skype: link. Availability depends on Microsoft's current service support; [Terms](https://www.microsoft.com/en-us/servicesagreement) | [Privacy Policy](https://www.microsoft.com/en-us/privacy/privacystatement).
-
-* **Telephone:** Call for Price links open the visitor's chosen app with the configured number. WowStore does not place calls itself.
-
-* **Email sharing:** A mailto: share link opens the visitor's chosen email app with the product/page URL. WowStore does not send the email itself.
+* **[WPXPO design library](https://wopb.wpxpo.com/).** Opening a library fetches uncached catalogs and loads preview images from their hosts before import. Synchronizing sends the catalog type. Importing sends the content ID and Pro license key if supplied. [Privacy](https://www.wpxpo.com/policy/privacy/)
+* **Gravatar.** With “Load Gravatar Avatars” and WordPress avatars enabled, account and author blocks request avatars using an email hash, image size and default-image settings. Off by default. [Privacy](https://automattic.com/privacy/)
+* **Google Fonts.** Enabling Google Fonts lets editors and site pages request selected font families and styles. Off by default. [Privacy](https://policies.google.com/privacy)
+* **Videos and media.** Clicking a tutorial opens YouTube. Rendering configured product videos can send their URLs from your server for embed code. Previews and players send video IDs, settings and playback activity to the provider. Remote video files and fallback images load from your chosen hosts. Privacy policies: [YouTube](https://policies.google.com/privacy), [Vimeo](https://vimeo.com/privacy), or your host’s policy.
+* **Sharing.** Clicking a share link sends the page URL to the chosen service. Messenger also receives the app ID and redirect URL. Skype contact links pass the configured identifier to the app. Privacy policies: [Facebook/Messenger](https://www.facebook.com/privacy/policy/), [X](https://x.com/en/privacy), [LinkedIn](https://www.linkedin.com/legal/privacy-policy), [Pinterest](https://policy.pinterest.com/en/privacy-policy), [Reddit](https://www.reddit.com/policies/privacy-policy), [WhatsApp](https://www.whatsapp.com/legal/privacy-policy), [Skype](https://www.microsoft.com/en-us/privacy/privacystatement).
 
 == Pro designs in the library ==
 
@@ -289,6 +263,31 @@ WowStore includes open source libraries (React, Slick, flexMenu and others) unde
 9. WooCommerce Compare
 
 == Changelog ==
+= 4.6.6 - 9 December 2026 =
+* New: Notification when a product is added to the cart, with the product name and a View Cart link; failed add-to-cart attempts show their error message.
+* New: Show the exact stock number in the stock status label, for stores selling in Europe.
+* New: Select multiple items in a single Woo Builder condition.
+* New: Cache a product's variations per request, and defer large variable products to WooCommerce's AJAX variation threshold, for faster product pages.
+* Update: Rebuilt the block editor settings and the dashboard (Settings, Add-ons, Blocks) with WordPress components for a consistent admin UI, including new Style tabs, updated Tag, Layout and Color fields, and a clearer color reset icon.
+* Update: Split Stock Status settings into separate In Stock and Out of Stock sections with color, background and typography controls.
+* Update: Load front-end scripts only where needed; Slick and Quick View assets load only on pages that use them, and wp.apiFetch loads only on single product pages.
+* Update: Added WooCommerce HPOS support to the Backorder and Preorder order-list columns.
+* Update: Pagination, Load More and filters now work when a grid is placed in a Builder template, synced pattern or saved template.
+* Update: Compatibility with WooCommerce Bookings availability.
+* Update: Clarified the External services section in the readme.
+* Fix: Security fix: sanitize the variation data sent to the unauthenticated add-to-cart AJAX action so it cannot store script in order item meta.
+* Fix: Backorder label no longer replaces the stock text unless the product is actually on backorder.
+* Fix: Short description limit now works, and the ellipsis appears only when words are cut.
+* Fix: "Undefined fragment" error on the cart page during checkout updates.
+* Fix: Duplicate "View Cart" button in the Add to Compare section.
+* Fix: Variation Swatches default value and design.
+* Fix: Paragraph spacing in the product description.
+* Fix: Product Image block left and right gallery positions on mobile.
+* Fix: Add to Cart block color settings.
+* Fix: Name Your Price add-to-cart button now opens the product page.
+* Fix: Dashboard sidebar scrolling with a long WordPress admin menu.
+* Fix: Variation switcher upsell label text.
+
 = 4.6.5 - 23 November 2026 =
 * Update: Editor settings fields (Search, Select, Border, Box Shadow, Color and others) are rebuilt with WordPress components for a consistent look.
 * Update: Product Slider and Product Review blocks have improved styling and taxonomy handling.

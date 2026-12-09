@@ -29,7 +29,14 @@ class Product_Stock {
 		$allowed_html_tags = wopb_function()->allowed_html_tags();
 
 		if ( ! empty( $product ) ) {
-			$availability = $product->get_availability();
+			// Other plugins filter availability and may drop keys (e.g. booking products).
+			$availability = wp_parse_args(
+				(array) $product->get_availability(),
+				array(
+					'availability' => '',
+					'class'        => '',
+				)
+			);
 			$stock_status = $product->get_stock_status();
 
 			// Use custom labels if available, fallback to default availability text

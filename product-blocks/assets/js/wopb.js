@@ -37,7 +37,7 @@
         .split(/\s+/)
         .filter((v) => v.includes("postid-"))[0]
         .split("-")[1];
-      if (postID) {
+      if (postID && window.wp && wp.apiFetch) {
         wp.apiFetch({
           path: "/wopb/views",
           method: "POST",
@@ -60,7 +60,7 @@
         that.data("position") == "left" || that.data("position") == "right"
           ? true
           : false;
-      that.slick({
+      $.fn.slick && that.slick({
         slidesToShow: Number(that.data("collg")),
         vertical: vertical,
         asNavFor: ".wopb-builder-slider-for",
@@ -108,7 +108,7 @@
 
     $(".wopb-builder-slider-for").each(function () {
       const that = $(this);
-      that.slick({
+      $.fn.slick && that.slick({
         slidesToShow: 1,
         slidesToScroll: 1,
         fade: true,
@@ -560,7 +560,7 @@
       $(".wopb-product-blocks-slide").each(function () {
         const that = $(this);
         const slideBreakpoint = that.data("slidestoshow").split("-");
-        that.slick({
+        $.fn.slick && that.slick({
           arrows: that.data("showarrows") ? true : false,
           dots: that.data("showdots") ? true : false,
           fade: that.data("fade") ? true : false,
@@ -709,15 +709,24 @@
 
   $(document).on("click", ".wopb-cart-action .ajax_add_to_cart", function (e) {
     const that = $(this);
-    if (!that.parent(".wopb-cart-action").hasClass("wopb-active")) {
-      e.preventDefault();
+    // The compare popup's own script (compare.js) handles its buttons.
+    if (that.closest(".wopb-compare-table").length) {
+      return;
     }
+    const cartAction = that.parents(".wopb-cart-action:first");
+    if (cartAction.hasClass("wopb-active")) {
+      return;
+    }
+    e.preventDefault();
+    wopbAddToCart(that, cartAction);
+  });
+
+  function wopbAddToCart(that, cartAction) {
     let quantity = that
       .parents("form.cart:first")
       .find("input.qty, input.wopb-qty")
       .val();
     let sliderBlock = that.parents(".wopb-product-slider-block:first");
-    let cartAction = that.parents(".wopb-cart-action:first");
     $.ajax({
       url: wopb_core.ajax,
       type: "POST",
@@ -728,33 +737,82 @@
         wpnonce: wopb_core.security,
       },
       beforeSend: function () {
-        if (sliderBlock.length) {
-          that.addClass("loading");
-        }
+        that.addClass("loading");
       },
       success: function (data) {
-        if (data.success) {
+        if (data && data.success) {
           cartAction.addClass("wopb-active");
-          // document.dispatchEvent(new CustomEvent("wc-blocks_added_to_cart")); // for update mini cart
+          if (sliderBlock.length) {
+            cartAction.find(".wopb-view-cart").removeClass("wopb-d-none");
+            cartAction
+              .find(".wopb-product-cart.ajax_add_to_cart, .quantity")
+              .remove();
+          }
           wopbDispatchCartEvent(data.fragments, data.cart_hash, that);
+          wopbToast(data.notice, "success", data.cart_url, data.cart_text);
+        } else {
+          wopbToast(data && data.data, "error");
         }
       },
       complete: function () {
-        if (sliderBlock.length) {
-          cartAction.find(".wopb-view-cart").removeClass("wopb-d-none");
-          cartAction
-            .find(".wopb-product-cart.ajax_add_to_cart, .quantity")
-            .remove();
-          that.removeClass("loading");
-        }
+        that.removeClass("loading");
       },
       error: function (xhr) {
+        wopbToast("", "error");
         console.error(
           "An error occurred. Please try again.", xhr.statusText, xhr.responseText,
         );
       },
     });
-  });
+  }
+
+  // Add-to-cart notification, bottom right of the window.
+  function wopbToast(message, type, linkUrl, linkText) {
+    const i18n = wopb_core.cart_notice || {};
+    if (!message) {
+      message =
+        type === "error"
+          ? i18n.error || "The product could not be added to the cart."
+          : i18n.added || "Product added to the cart.";
+    }
+    let wrap = $(".wopb-toast-wrap");
+    if (!wrap.length) {
+      wrap = $('<div class="wopb-toast-wrap" aria-live="polite"></div>').appendTo(
+        "body",
+      );
+    }
+    const toast = $('<div class="wopb-toast" role="status"></div>').addClass(
+      "wopb-toast-" + (type === "error" ? "error" : "success"),
+    );
+    if (type === "error") {
+      toast.attr("role", "alert");
+    }
+    $('<span class="wopb-toast-text"></span>').text(message).appendTo(toast);
+    if (linkUrl) {
+      $('<a class="wopb-toast-link"></a>')
+        .attr("href", linkUrl)
+        .text(linkText || "View cart")
+        .appendTo(toast);
+    }
+    $('<button type="button" class="wopb-toast-close">&times;</button>')
+      .attr("aria-label", i18n.close || "Close")
+      .appendTo(toast);
+    wrap.append(toast);
+    // Keep at most three on screen.
+    wrap.children(".wopb-toast").slice(0, -3).remove();
+    requestAnimationFrame(function () {
+      toast.addClass("wopb-toast-show");
+    });
+    const close = function () {
+      toast.removeClass("wopb-toast-show");
+      setTimeout(function () {
+        toast.remove();
+      }, 300);
+    };
+    toast.find(".wopb-toast-close").on("click", close);
+    setTimeout(close, type === "error" ? 6000 : 4000);
+  }
+
   function wopbDispatchCartEvent(fragments, cartHash, $button) {
     // 1. Native event — works on hydrated blocks (2025 theme) - for block mini-cart
     document.dispatchEvent(new CustomEvent("wc-blocks_added_to_cart"));
@@ -1207,10 +1265,15 @@
   );
 
   $(document.body).on("updated_checkout", function (event, data) {
+    const reviewTable =
+      data &&
+      data.fragments &&
+      data.fragments[".woocommerce-checkout-review-order-table"];
+    if (!reviewTable) {
+      return;
+    }
     let footer = $(".wopb-checkout-review-table tfoot");
-    let reviewFooter = $(
-      data.fragments[".woocommerce-checkout-review-order-table"],
-    ).find("tfoot");
+    let reviewFooter = $(reviewTable).find("tfoot");
     if (footer.length && reviewFooter.length) {
       footer.html(reviewFooter.html());
     }

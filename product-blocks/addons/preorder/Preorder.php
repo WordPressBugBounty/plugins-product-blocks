@@ -32,6 +32,9 @@ class Preorder {
 		// woocommerce add column to order table in admin panel
 		add_filter( 'manage_edit-shop_order_columns', array( $this, 'add_column_in_order_listing_page' ), 10, 1 );
 		add_action( 'manage_shop_order_posts_custom_column', array( $this, 'set_order_type_column_value' ), 10, 2 );
+		// HPOS orders screen (WooCommerce > Orders with custom order tables).
+		add_filter( 'manage_woocommerce_page_wc-orders_columns', array( $this, 'add_column_in_order_listing_page' ), 10, 1 );
+		add_action( 'manage_woocommerce_page_wc-orders_custom_column', array( $this, 'set_order_type_column_value' ), 10, 2 );
 
 		// validate pre order item when add to cart
 		add_filter( 'woocommerce_add_to_cart', array( $this, 'is_validate_order_item' ), 10, 1 );
@@ -557,12 +560,16 @@ class Preorder {
 	 * @return STRING
 	 * @since v.1.0.4
 	 */
-	public function set_order_type_column_value( $column ) {
-		global $the_order;
+	public function set_order_type_column_value( $column, $order = null ) {
 		if ( 'wopb_order_page_order_type' === $column ) {
+			// HPOS passes the order; the legacy screen passes the post ID and sets $the_order.
+			global $the_order;
+			$order = $order instanceof \WC_Order ? $order : ( $order ? wc_get_order( $order ) : $the_order );
+			if ( ! $order instanceof \WC_Order ) {
+				return;
+			}
 			$has_item = false;
-			$items    = $the_order->get_items();
-			foreach ( $the_order->get_items() as $item ) {
+			foreach ( $order->get_items() as $item ) {
 				if ( $item->get_meta( 'wopb_pre_order_item' ) === 'yes' ) {
 					$has_item = true;
 				}
@@ -630,7 +637,7 @@ class Preorder {
 	public function generate_css( $key ) {
 		if ( 'wopb_preorder' === $key && method_exists( wopb_function(), 'convert_css' ) ) {
 			$settings    = wopb_function()->get_setting();
-			$badge_style = array_merge( $settings['preorder_badge_typo'], $settings['preorder_badge_bg'] );
+			$badge_style = array_merge( (array) ( ! empty( $settings['preorder_badge_typo'] ) ? $settings['preorder_badge_typo'] : array() ), (array) ( ! empty( $settings['preorder_badge_bg'] ) ? $settings['preorder_badge_bg'] : array() ) );
 
 			$css      = '.wopb-single-product-preorder .wopb-no-date-message{';
 				$css .= wopb_function()->convert_css( 'general', $settings['preorder_available_typo'] );

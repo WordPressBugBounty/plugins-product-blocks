@@ -379,9 +379,19 @@ class Functions {
 	public function excerpt( $post_id, $limit = 55 ) {
 		global $product;
 
+		if ( ! $product instanceof \WC_Product ) {
+			return '';
+		}
+
 		$desc = $product->get_short_description();
 
 		$desc = str_replace( '&nbsp;', ' ', $desc );
+
+		// Saved blocks may hold the limit as a string; zero or empty means no limit.
+		$limit = absint( $limit );
+		if ( ! $limit ) {
+			$limit = PHP_INT_MAX;
+		}
 
 		$allowed_tags = array(
 			'ul'     => array(),
@@ -427,7 +437,9 @@ class Functions {
 			}
 		}
 
-		$excerpt = implode( ' ', $words ) . '...';
+		// Add the ellipsis only when words were cut.
+		$total_words = count( preg_split( '/\s+/', trim( wp_strip_all_tags( $desc ) ), -1, PREG_SPLIT_NO_EMPTY ) );
+		$excerpt     = implode( ' ', $words ) . ( $total_words > $limit ? '...' : '' );
 
 		return force_balance_tags( $excerpt );
 	}
@@ -2783,6 +2795,8 @@ class Functions {
 		wp_enqueue_style( 'dashicons' );
 		wp_enqueue_style( 'wopb-slick-style', WOPB_URL . 'assets/css/slick.css', array(), WOPB_VER );
 		wp_enqueue_style( 'wopb-slick-theme-style', WOPB_URL . 'assets/css/slick-theme.css', array(), WOPB_VER );
+		// Sliders only exist where blocks are, so slick loads with the block assets instead of on every page.
+		wp_enqueue_script( 'wopb-slick-script', WOPB_URL . 'assets/js/slick.min.js', array( 'jquery' ), WOPB_VER, true );
 		if ( is_rtl() ) {
 			wp_enqueue_style( 'wopb-blocks-rtl-css', WOPB_URL . 'assets/css/rtl.css', array(), WOPB_VER );
 		}
@@ -2814,13 +2828,17 @@ class Functions {
 	 * @return void
 	 */
 	public function front_common_script() {
-		$require_script = array( 'jquery', 'wopb-flexmenu-script', 'wp-api-fetch', 'wopb-slick-script', 'wp-data' );
+		// wopb.js uses wp.data only when the Cart block has loaded it, and wp.apiFetch only on single product pages.
+		$require_script = array( 'jquery', 'wopb-flexmenu-script' );
+		if ( is_admin() || ( function_exists( 'is_product' ) && is_product() ) ) {
+			$require_script[] = 'wp-api-fetch';
+		}
 		if ( wopb_function()->get_setting( 'wopb_variation_swatches' ) === 'true' && ! is_admin() ) {
 			$require_script[] = 'wopb-variation-swatches';
 		}
 
 		wp_enqueue_style( 'wopb-css', WOPB_URL . 'assets/css/wopb.css', array(), WOPB_VER );
-		wp_enqueue_script( 'wopb-slick-script', WOPB_URL . 'assets/js/slick.min.js', array( 'jquery' ), WOPB_VER, true );
+		wp_register_script( 'wopb-slick-script', WOPB_URL . 'assets/js/slick.min.js', array( 'jquery' ), WOPB_VER, true );
 		wp_enqueue_script( 'wopb-flexmenu-script', WOPB_URL . 'assets/js/flexmenu.min.js', array( 'jquery' ), WOPB_VER, true );
 		wp_enqueue_script( 'wopb-script', WOPB_URL . 'assets/js/wopb.js', $require_script, WOPB_VER, true );
 		// filter script moved to different file.
@@ -2838,6 +2856,11 @@ class Functions {
 			),
 			'rest'              => get_rest_url(),
 			'page_id'           => $this->get_the_current_page(),
+			'cart_notice'       => array(
+				'added' => __( 'Product added to the cart.', 'product-blocks' ),
+				'error' => __( 'The product could not be added to the cart. Please try again.', 'product-blocks' ),
+				'close' => __( 'Close', 'product-blocks' ),
+			),
 		);
 		$wopb_core_localize = array_merge( $wopb_core_localize, $this->get_endpoint_urls() );
 		wp_localize_script( 'wopb-script', 'wopb_core', $wopb_core_localize );
@@ -3160,6 +3183,54 @@ class Functions {
 			return false;
 		}
 		return true;
+	}
+
+	/**
+	 * Label for the In Stock badge, with the quantity when the product tracks stock.
+	 *
+	 * @param WC_Product $product Product.
+	 * @return string Unescaped label, such as "In Stock (6)".
+	 * @since v.4.6.6
+	 */
+	public function in_stock_label( $product ) {
+		$quantity = $product instanceof \WC_Product && $product->managing_stock() ? $product->get_stock_quantity() : null;
+		if ( null !== $quantity && $quantity > 0 ) {
+			/* translators: %s: number of items in stock. */
+			return sprintf( __( 'In Stock (%s)', 'product-blocks' ), wc_stock_amount( $quantity ) );
+		}
+		return __( 'In Stock', 'product-blocks' );
+	}
+
+	/**
+	 * Clean variation attributes posted to a front-end add-to-cart request.
+	 *
+	 * WooCommerce checks posted attributes only for variable products. For any other
+	 * product it keeps the array as is and copies every entry into order item meta, so
+	 * visitors could write arbitrary meta to their orders. Only a variable product (or one
+	 * of its variations) gets attributes back, and only `attribute_*` keys are kept.
+	 *
+	 * @param int   $product_id   Product ID from the request.
+	 * @param int   $variation_id Variation ID from the request.
+	 * @param mixed $raw          Unslashed variation data from the request.
+	 * @return array
+	 * @since v.4.6.6
+	 */
+	public function sanitize_cart_variation( $product_id, $variation_id, $raw ) {
+		if ( empty( $raw ) || ! is_array( $raw ) ) {
+			return array();
+		}
+		$product = wc_get_product( absint( $variation_id ) ? absint( $variation_id ) : absint( $product_id ) );
+		if ( ! $product || ! ( $product->is_type( 'variable' ) || $product->is_type( 'variation' ) ) ) {
+			return array();
+		}
+		$variation = array();
+		foreach ( $raw as $key => $value ) {
+			if ( ! is_string( $key ) || 0 !== strpos( $key, 'attribute_' ) || ! is_scalar( $value ) ) {
+				continue;
+			}
+			$variation[ 'attribute_' . sanitize_title( substr( $key, 10 ) ) ] = wc_clean( (string) $value );
+		}
+		return $variation;
 	}
 
 	/**

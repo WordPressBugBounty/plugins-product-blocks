@@ -575,6 +575,7 @@ class REST_API {
 				$var['sale']           = $product->is_on_sale();
 				$var['price_html']     = wp_kses( (string) $product->get_price_html(), wopb_function()->allowed_html_tags() );
 				$var['stock']          = $product->get_stock_status();
+				$var['stock_qty']      = $product->managing_stock() ? $product->get_stock_quantity() : null;
 				$var['featured']       = $product->is_featured();
 				$var['rating_count']   = $product->get_rating_count();
 				$var['rating_average'] = $product->get_average_rating();
