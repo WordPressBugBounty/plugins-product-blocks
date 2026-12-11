@@ -4,7 +4,7 @@ Tags: woocommerce builder, woocommerce blocks, woocommerce wishlist, variation s
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 4.6.6
+Stable tag: 4.6.7
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -263,6 +263,11 @@ WowStore includes open source libraries (React, Slick, flexMenu and others) unde
 9. WooCommerce Compare
 
 == Changelog ==
+= 4.6.7 - 10 December 2026 =
+* Fix: Product Grid and Product Slider blocks with the slider on stayed hidden because Slick loaded after the WowStore script.
+* Fix: Cart Total and Progress Bar blocks refresh again when the WooCommerce block Cart changes.
+* Fix: The block settings sidebar no longer shows empty sections, and a section with only an on/off switch shows as a plain row.
+
 = 4.6.6 - 9 December 2026 =
 * New: Notification when a product is added to the cart, with the product name and a View Cart link; failed add-to-cart attempts show their error message.
 * New: Show the exact stock number in the stock status label, for stores selling in Europe.

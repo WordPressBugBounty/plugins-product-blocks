@@ -1066,32 +1066,35 @@
   });
 
   /* Refresh Cart Total & Progress Bar when the WooCommerce block-based Cart updates */
-  if (window.wp && wp.data && wp.data.subscribe) {
-    let wopbCartTotals = null;
-    let wopbCartTotalsFirstRun = true;
+  // wp-data comes with the Cart block's footer scripts, which can print after this file, so wait until every script has run.
+  $(function () {
+    if (window.wp && wp.data && wp.data.subscribe) {
+      let wopbCartTotals = null;
+      let wopbCartTotalsFirstRun = true;
 
-    wp.data.subscribe(function () {
-      const cartStore = wp.data.select("wc/store/cart");
-      if (!cartStore) {
-        return;
-      }
-      const newTotals = cartStore.getCartTotals();
-      if (!newTotals || newTotals === wopbCartTotals) {
-        return;
-      }
-      wopbCartTotals = newTotals;
+      wp.data.subscribe(function () {
+        const cartStore = wp.data.select("wc/store/cart");
+        if (!cartStore) {
+          return;
+        }
+        const newTotals = cartStore.getCartTotals();
+        if (!newTotals || newTotals === wopbCartTotals) {
+          return;
+        }
+        wopbCartTotals = newTotals;
 
-      if (wopbCartTotalsFirstRun) {
-        wopbCartTotalsFirstRun = false;
-        return;
-      }
+        if (wopbCartTotalsFirstRun) {
+          wopbCartTotalsFirstRun = false;
+          return;
+        }
 
-      refreshCartTotal();
-      $(".wopb-progress-bar")
-        .parent(".wopb-product-wrapper")
-        .load(location.href + " .wopb-progress-bar");
-    });
-  }
+        refreshCartTotal();
+        $(".wopb-progress-bar")
+          .parent(".wopb-product-wrapper")
+          .load(location.href + " .wopb-progress-bar");
+      });
+    }
+  });
 
   /* Change Shipping Method */
   $(document).on(

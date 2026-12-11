@@ -2801,6 +2801,11 @@ class Functions {
 			wp_enqueue_style( 'wopb-blocks-rtl-css', WOPB_URL . 'assets/css/rtl.css', array(), WOPB_VER );
 		}
 		$this->register_main_scripts();
+		// wopb.js starts the sliders as soon as it runs, so slick must print before it on pages that load slick.
+		$wopb_script = wp_scripts()->query( 'wopb-script', 'registered' );
+		if ( $wopb_script && wp_script_is( 'wopb-slick-script', 'enqueued' ) && ! in_array( 'wopb-slick-script', $wopb_script->deps, true ) ) {
+			$wopb_script->deps[] = 'wopb-slick-script';
+		}
 	}
 
 	/**
