@@ -100,6 +100,16 @@ return array(
 		'visibility' => wopb_function()->show_upsell(),
 	),
 
+	// Regular Sale 2026: Dec 14 - Dec 21.
+	array(
+		'key'        => $prefix . '_plugin_meta_regular_sale_2026_12',
+		'start'      => '2026-12-14 00:00 Asia/Dhaka',
+		'end'        => '2026-12-21 23:59 Asia/Dhaka',
+		'text'       => __( 'Upgrade to Pro - Up to 40% Off', 'product-blocks' ),
+		'url'        => 'https://www.wpxpo.com/product/wowstore/pricing/?utm_source=db-wowstore&utm_medium=plugin-meta&utm_campaign=wowstore-dashboard',
+		'visibility' => wopb_function()->show_upsell(),
+	),
+
 );
 
 /*
