@@ -75,7 +75,7 @@ class Cart_Table {
 				} else {
 					require_once WOPB_PATH . 'blocks/woo/cart_table/Template.php';
 				}
-				$content .= wp_kses(
+				$content .= wopb_function()->kses_form_html(
 					ob_get_clean(),
 					wopb_function()->allowed_form_html(
 						array(

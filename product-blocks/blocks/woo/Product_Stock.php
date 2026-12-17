@@ -39,17 +39,29 @@ class Product_Stock {
 			);
 			$stock_status = $product->get_stock_status();
 
-			// Use custom labels if available, fallback to default availability text
-			$labels = array(
-				'instock'     => isset( $attr['stockInLabel'] ) && $attr['stockInLabel'] ? wp_kses( $attr['stockInLabel'], $allowed_html_tags ) : $availability['availability'],
-				'outofstock'  => isset( $attr['stockOutLabel'] ) && $attr['stockOutLabel'] ? wp_kses( $attr['stockOutLabel'], $allowed_html_tags ) : $availability['availability'],
-				'onbackorder' => isset( $attr['stockBackLabel'] ) && $attr['stockBackLabel'] ? wp_kses( $attr['stockBackLabel'], $allowed_html_tags ) : $availability['availability'],
+			// Block defaults are not saved, so fall back to the editor defaults.
+			$attr = wp_parse_args(
+				(array) $attr,
+				array(
+					'stockInLabel'   => 'In Stock',
+					'stockOutLabel'  => 'Out of Stock',
+					'stockBackLabel' => 'Available on backorder',
+				)
 			);
 
-			if ( isset( $labels[ $stock_status ] ) && $labels[ $stock_status ] ) {
-				$availability['availability'] = $labels[ $stock_status ];
-			} else {
-				return;
+			$labels = array(
+				'instock'     => $attr['stockInLabel'],
+				'outofstock'  => $attr['stockOutLabel'],
+				'onbackorder' => $attr['stockBackLabel'],
+			);
+
+			// Tracked in-stock products keep WooCommerce's remaining quantity text, e.g. "5 in stock".
+			$show_quantity = 'instock' === $stock_status && $product->managing_stock() && $availability['availability'];
+
+			if ( ! $show_quantity && ! empty( $labels[ $stock_status ] ) ) {
+				$availability['availability'] = wp_kses( $labels[ $stock_status ], $allowed_html_tags );
+			} elseif ( empty( $availability['availability'] ) ) {
+				return '';
 			}
 
 			$stock_html = '';
@@ -61,7 +73,13 @@ class Product_Stock {
 				wc_deprecated_function( 'The woocommerce_stock_html filter', '', 'woocommerce_get_stock_html' );
 				$stock_html = apply_filters( 'woocommerce_stock_html', $stock_html, $availability['availability'], $product );
 			}
+			// Themes such as Astra rebuild this HTML from get_availability(); give them the block's label too.
+			$label_filter = static function ( $text, $item ) use ( $product, $availability ) {
+				return ( $item && $item->get_id() === $product->get_id() ) ? $availability['availability'] : $text;
+			};
+			add_filter( 'woocommerce_get_availability_text', $label_filter, 99, 2 );
 			$stock_html = apply_filters( 'woocommerce_get_stock_html', $stock_html, $product );
+			remove_filter( 'woocommerce_get_availability_text', $label_filter, 99 );
 
 				$attr['className'] = ! empty( $attr['className'] ) ? preg_replace( '/[^A-Za-z0-9_ -]/', '', $attr['className'] ) : '';
 

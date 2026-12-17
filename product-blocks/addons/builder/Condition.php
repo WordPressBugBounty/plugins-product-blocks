@@ -11,6 +11,35 @@ class Condition {
 	public function __construct() {
 		add_action( 'wp', array( $this, 'checkfor_header_footer' ), 999 );
 		add_filter( 'template_include', array( $this, 'include_builder_files' ), 999 );
+		add_filter( 'pre_handle_404', array( $this, 'keep_builder_pagination' ), 10, 2 );
+	}
+
+	/**
+	 * Keep paged builder URLs (e.g. /shop/page/4/) from 404ing when the main
+	 * query has fewer pages than a WowStore grid on the builder template.
+	 *
+	 * @param bool     $preempt  Whether to short-circuit 404 handling.
+	 * @param WP_Query $wp_query The main query.
+	 * @return bool
+	 */
+	public function keep_builder_pagination( $preempt, $wp_query ) {
+		if ( $preempt || is_admin() || ! $wp_query instanceof \WP_Query ) {
+			return $preempt;
+		}
+		$paged = max( (int) $wp_query->get( 'paged' ), (int) $wp_query->get( 'page' ) );
+		if ( $paged < 2 ) {
+			return $preempt;
+		}
+		$builder_id = wopb_function()->is_builder();
+		if ( ! $builder_id ) {
+			return $preempt;
+		}
+		$builder = get_post( $builder_id );
+		if ( ! $builder || false === strpos( $builder->post_content, '<!-- wp:product-blocks/' ) ) {
+			return $preempt;
+		}
+		status_header( 200 );
+		return true;
 	}
 
 	public function checkfor_header_footer() {

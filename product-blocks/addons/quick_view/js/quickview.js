@@ -166,6 +166,20 @@
             'navItem': '.slick-active',
             'source': 'singleProduct',
         }
+        // Keep Add to Cart disabled until a full variation (e.g. size and color) is chosen.
+        form_variation.each(function () {
+            const form = $(this);
+            const button = form.find('.single_add_to_cart_button');
+            const toggle = function (enabled) {
+                button.prop('disabled', !enabled).toggleClass('disabled', !enabled);
+            };
+            toggle(false);
+            form.on('show_variation', function (e, variation, purchasable) {
+                toggle(purchasable !== false);
+            }).on('hide_variation reset_data', function () {
+                toggle(false);
+            });
+        });
         form_variation.wc_variation_form();
         quickWrapper.variationChange(variationParam)
         if(wopb_quickview.isVariationSwitchActive == 'true') {
@@ -202,18 +216,19 @@
         // End image zoom 1 on hover in quick
 
         // Start Image zoom 2 popup in quick view
-        $(document).on('click', '.wopb-quick-view-image .wopb-main-image', function(e) {
+        $(document).off('click.wopbQuickZoom').on('click.wopbQuickZoom', '.wopb-quick-view-image .wopb-main-image', function(e) {
             const zoomImage = afterModalContent.find('.wopb-quick-view-zoom.wopb-zoom-2');
             zoomImage.find('img').attr('src', $(this).attr('src'));
             zoomImage.removeClass('wopb-d-none')
         })
         // End Image zoom 2 popup in quick view
 
-        $(document).on('click', '.wopb-quick-view-zoom .wopb-zoom-close', function(e) {
+        $(document).off('click.wopbQuickZoomClose').on('click.wopbQuickZoomClose', '.wopb-quick-view-zoom .wopb-zoom-close', function(e) {
             afterModalContent.find('.wopb-quick-view-zoom.wopb-zoom-2').addClass('wopb-d-none');
         })
 
-        $(document).on('submit', '.wopb-quick-view-content form', function(e){
+        // Bound on every popup open: .off() first so handlers don't stack (double add to cart).
+        $(document).off('submit.wopbQuickView').on('submit.wopbQuickView', '.wopb-quick-view-content form', function(e){
             e.preventDefault();
             let that = $(this);
             if( that.parents('.wopb-external-product:first').length ) {

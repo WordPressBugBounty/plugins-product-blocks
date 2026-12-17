@@ -618,7 +618,7 @@ class Functions {
 
 		if (
 			$this->is_builder( $builder ) &&
-			( is_archive() || is_search() || is_product_taxonomy() || is_product_tag() || $wopb_search_builder ) && ! is_shop()
+			( $archive || is_archive() || is_search() || is_product_taxonomy() || is_product_tag() || $wopb_search_builder ) && ! is_shop()
 		) {
 			$query_args_before_archive = $query_args;
 			if ( $builder ) {
@@ -2542,6 +2542,66 @@ class Functions {
 			$form,
 			(array) $extras
 		);
+	}
+
+	/**
+	 * Splits HTML at its NOSCRIPT tags.
+	 *
+	 * Since WordPress 7.2, wp_kses() drops everything from the first NOSCRIPT
+	 * opening tag to the end. WooCommerce prints NOSCRIPT inside its forms, for
+	 * example after the country field, so the rest of the form was lost. Run
+	 * wp_kses() on every other part and output the NOSCRIPT tags as fixed text.
+	 *
+	 * @param string $html HTML to split.
+	 * @return string[] Parts in order. NOSCRIPT tags are returned as exactly
+	 *                  '<noscript>' or '</noscript>', without attributes.
+	 *
+	 * @since v.4.6.8
+	 */
+	public function split_noscript( $html ) {
+		$parts = preg_split( '#(<noscript\b[^>]*>|</noscript\s*>)#i', (string) $html, -1, PREG_SPLIT_DELIM_CAPTURE );
+		if ( false === $parts ) {
+			return array( (string) $html );
+		}
+
+		foreach ( $parts as $index => $part ) {
+			if ( preg_match( '#^<noscript\b#i', $part ) ) {
+				$parts[ $index ] = '<noscript>';
+			} elseif ( preg_match( '#^</noscript#i', $part ) ) {
+				$parts[ $index ] = '</noscript>';
+			}
+		}
+
+		return $parts;
+	}
+
+	/**
+	 * Runs wp_kses() on WooCommerce form HTML and keeps its NOSCRIPT elements.
+	 *
+	 * Every part from split_noscript(), including the content inside NOSCRIPT,
+	 * goes through wp_kses(). The NOSCRIPT tags are kept only when the allowed
+	 * list includes NOSCRIPT, as wp_kses() did before WordPress 7.2.
+	 *
+	 * @param string       $html         HTML to filter.
+	 * @param array|string $allowed_html Allowed tags or context, as passed to wp_kses().
+	 * @return string Filtered HTML.
+	 *
+	 * @since v.4.6.8
+	 */
+	public function kses_form_html( $html, $allowed_html ) {
+		$allowed       = is_array( $allowed_html ) ? $allowed_html : wp_kses_allowed_html( $allowed_html );
+		$keep_noscript = isset( $allowed['noscript'] );
+
+		$output = '';
+		foreach ( $this->split_noscript( $html ) as $part ) {
+			if ( '<noscript>' === $part || '</noscript>' === $part ) {
+				$output .= $keep_noscript ? $part : '';
+			} else {
+				$output .= wp_kses( $part, $allowed_html );
+			}
+		}
+
+		return $output;
 	}
 
 	/**

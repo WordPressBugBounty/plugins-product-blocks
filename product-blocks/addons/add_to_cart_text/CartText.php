@@ -35,7 +35,9 @@ class CartText {
 		if ( $product->get_stock_status() !== 'outofstock' ) {
 			$p_type = $product->get_type();
 			if ( in_array( $p_type, array( 'simple', 'grouped', 'external', 'variable' ) ) ) {
-				$temp = wopb_function()->get_setting( 'cart_text_' . ( is_product() ? 'single' : 'archive' ) . '_' . $p_type );
+				// The single-product button (also used in the Quick View popup) takes the single text.
+				$is_single = is_product() || 'woocommerce_product_single_add_to_cart_text' === current_filter();
+				$temp      = wopb_function()->get_setting( 'cart_text_' . ( $is_single ? 'single' : 'archive' ) . '_' . $p_type );
 				if ( $temp ) {
 					$add_to_cart_text = $temp;
 				}

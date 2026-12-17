@@ -42,7 +42,7 @@ class Thankyou_Address {
 					ob_start();
 					try {
 						require_once WOPB_PATH . 'blocks/woo/thank_you/address/Template.php';
-						$content .= wp_kses(
+						$content .= wopb_function()->kses_form_html(
 							ob_get_clean(),
 							wopb_function()->allowed_form_html(
 								array(

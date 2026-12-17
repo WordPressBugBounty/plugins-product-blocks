@@ -599,7 +599,7 @@ class Backorder {
 		$product_id   = absint( $product_id );
 		$variation_id = absint( $variation_id );
 
-		$results = $wpdb->get_results(
+		$results = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- live backorder quantities across WooCommerce's order item tables (no WP API for order item meta queries) to enforce the max backorder limit; a cached value would let the limit be exceeded.
 			$wpdb->prepare(
 				"SELECT items.order_id, SUM(quantity_meta.meta_value) AS total_order
 				FROM {$wpdb->prefix}woocommerce_order_items AS items

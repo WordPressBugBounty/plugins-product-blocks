@@ -2,9 +2,9 @@
 Contributors: wpxpo, anik4e, jakirhasan
 Tags: woocommerce builder, woocommerce blocks, woocommerce wishlist, variation swatches, woocommerce compare
 Requires at least: 6.8
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 4.6.8
+Stable tag: 4.6.9
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -263,6 +263,25 @@ WowStore includes open source libraries (React, Slick, flexMenu and others) unde
 9. WooCommerce Compare
 
 == Changelog ==
+= 4.6.9 - 17 December 2026 =
+* New: Archive Title block shows the search result count in the Product Search template.
+* Update: Builder dashboard shows icons on Set to Draft / Set to Publish and a colored status dot beside each template.
+* Update: Tested up to WordPress 7.2.
+* Fix: Cart, Checkout, My Account and Thank You builder blocks were cut off after the first noscript tag on WordPress 7.2.
+* Fix: Product Stock block wasn't showing on the front end. Custom labels now show by default, tracked products keep the "5 in stock" quantity, and themes such as Astra show the block's label.
+* Fix: Edited labels in repeatable settings, such as Product Filter items, weren't saved, so the front end kept the old text.
+* Fix: Non-AJAX pagination in Builder templates (e.g. /shop/page/4/) led to a 404 page.
+* Fix: Flip image and image gallery stopped working after applying a filter or AJAX pagination.
+* Fix: Quick View layout issues: no sideways scrolling on mobile, a full-width Buy Now button and an outlined View Details button.
+* Fix: Quick View hides Buy Now for variable products and keeps Add to Cart disabled until a full variation is selected.
+* Fix: Quick View no longer adds the product to the cart twice after the popup is reopened.
+* Fix: Quick View's Add to Cart button uses the single product button text.
+* Fix: Product Category #1 and #2 no longer show an empty description box.
+* Fix: Empty padding and margin settings no longer print zero values that override other styles.
+* Fix: Style settings that didn't apply: List icon, text and subtext colors; Social Share label, icon size and radius; Product Tab padding; Column width in row direction.
+* Fix: Product Grid #2 shows the Hot badge only on featured products.
+* Fix: Checkout Shipping "Ship to a different address" checkbox tick alignment.
+
 = 4.6.8 - 14 December 2026 =
 * Update: Block settings tabs stay pinned below the sidebar header while you scroll.
 * Update: Overlay, blend mode and shape divider settings moved to the Style tab in the Row, Column, Banner and Product Slider blocks and in image overlays.
@@ -272,10 +291,5 @@ WowStore includes open source libraries (React, Slick, flexMenu and others) unde
 * Fix: Range and number fields no longer lose their value on reload after it is limited to the allowed range.
 * Fix: Broken block icons in the premade layouts list.
 * Fix: Banner content now uses the full width of the banner.
-
-= 4.6.7 - 10 December 2026 =
-* Fix: Product Grid and Product Slider blocks with the slider on stayed hidden because Slick loaded after the WowStore script.
-* Fix: Cart Total and Progress Bar blocks refresh again when the WooCommerce block Cart changes.
-* Fix: The block settings sidebar no longer shows empty sections, and a section with only an on/off switch shows as a plain row.
 
 [See changelog for all versions](https://plugins.svn.wordpress.org/product-blocks/trunk/changelog.txt).

@@ -403,7 +403,7 @@ class Blocks {
 				}
 			}
 			if ( ! empty( $value['innerBlocks'] ) ) {
-				$this->block_return( $value['innerBlocks'], $paged, $blockId, $blockRaw, $blockName, $builder, $params, $search );
+				$this->block_return( $value['innerBlocks'], $paged, $blockId, $blockRaw, $blockName, $builder, $params, $search, $archive_builder );
 			}
 		}
 	}

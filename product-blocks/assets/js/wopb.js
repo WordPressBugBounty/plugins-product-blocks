@@ -370,6 +370,7 @@
         complete: function () {
           unblock(filterWrapper);
           parents.removeClass("wopb-loading-active");
+          $(document).trigger("wopbAjaxComplete");
         },
         error: function (xhr) {
           console.error(
@@ -534,6 +535,8 @@
             filterWrapper.find(".wopb-product-deals").each(function (i, obj) {
               loopcounter(obj);
             });
+
+            $(document).trigger("wopbAjaxComplete");
           },
           error: function (xhr) {
             console.error(

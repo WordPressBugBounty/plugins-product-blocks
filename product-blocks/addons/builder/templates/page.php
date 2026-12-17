@@ -168,7 +168,16 @@ if ( $page_id ) {
 
 		foreach ( $blocks as $block ) {
 			$contents = $embed->autoembed( do_shortcode( render_block( $block ) ) );
-			echo wp_kses( $contents, $allowed_html );
+			// Output NOSCRIPT tags as fixed text: since WordPress 7.2, wp_kses() drops everything after them.
+			foreach ( wopb_function()->split_noscript( $contents ) as $wopb_part ) {
+				if ( '<noscript>' === $wopb_part ) {
+					echo '<noscript>';
+				} elseif ( '</noscript>' === $wopb_part ) {
+					echo '</noscript>';
+				} else {
+					echo wp_kses( $wopb_part, $allowed_html );
+				}
+			}
 		}
 	}
 } else {

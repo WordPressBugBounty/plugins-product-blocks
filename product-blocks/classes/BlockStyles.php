@@ -144,6 +144,11 @@ class BlockStyles {
 				foreach ( array( 'lg', 'sm', 'xs' ) as $device ) {
 					if ( isset( $value[ $device ] ) && $this->truthy( $value[ $device ] ) ) {
 						$responsive = true;
+						// Like the editor's CSS generator: a spacing value with no side set prints nothing, instead of zeros
+						// that override other padding or margin rules on the same element.
+						if ( is_array( $value[ $device ] ) && ! $this->has_side( $value[ $device ] ) ) {
+							continue;
+						}
 						$part = is_array( $value[ $device ] ) ? $this->dimension( $value[ $device ] ) : $this->component( $value[ $device ] ) . $this->unit( $value[ 'u' . $device ] ?? $value['unit'] ?? '' );
 						$others = $settings;
 						$another = $definition['anotherKey'] ?? '';
@@ -246,6 +251,16 @@ class BlockStyles {
 
 	private function unit( $unit ) {
 		return in_array( $unit, array( '', 'px', '%', 'em', 'rem', 'vh', 'vw', 'vmin', 'vmax', 'ch', 'ex', 'pt' ), true ) ? $unit : '';
+	}
+
+	/** Whether a spacing value sets at least one side (same test as the editor's objectField()). */
+	private function has_side( $value ) {
+		foreach ( array( 'top', 'right', 'bottom', 'left' ) as $side ) {
+			if ( isset( $value[ $side ] ) && $this->truthy( $value[ $side ] ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private function dimension( $value ) {

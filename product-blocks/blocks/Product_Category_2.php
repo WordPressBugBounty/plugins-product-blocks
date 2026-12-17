@@ -95,7 +95,7 @@ class Product_Category_2 {
 					if ( $attr['countShow'] ) {
 						$post_loop .= '<div class="wopb-product-cat-count">' . esc_html( $value['count'] ) . ' ' . ( isset( $attr['categoryrCountText'] ) ? esc_html( $attr['categoryrCountText'] ) : esc_html__( 'products', 'product-blocks' ) ) . '</div>';
 					}
-					if ( $attr['descShow'] ) {
+					if ( $attr['descShow'] && ! empty( $value['desc'] ) ) {
 									$post_loop .= '<div class="wopb-product-cat-desc">' . wp_kses_post( wc_format_content( wp_trim_words( $value['desc'], $attr['descLimit'] ) ) ) . '</div>';
 					}
 					if ( $attr['readMore'] ) {

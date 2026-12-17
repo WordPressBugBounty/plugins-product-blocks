@@ -44,7 +44,7 @@ class Checkout_Billing {
 					ob_start();
 					try {
 						require_once WOPB_PATH . 'blocks/woo/checkout/billing/Template.php';
-						$content .= wp_kses(
+						$content .= wopb_function()->kses_form_html(
 							ob_get_clean(),
 							wopb_function()->allowed_form_html(
 								array(

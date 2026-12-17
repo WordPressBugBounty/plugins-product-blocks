@@ -45,7 +45,7 @@ class My_Account {
 				ob_start();
 				try {
 					require_once WOPB_PATH . 'blocks/woo/my_account/Template.php';
-					$content .= wp_kses(
+					$content .= wopb_function()->kses_form_html(
 						ob_get_clean(),
 						wopb_function()->allowed_form_html(
 							array(

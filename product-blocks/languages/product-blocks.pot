@@ -15,6 +15,9 @@ msgstr ""
 "X-Domain: product-blocks\n"
 
 #. Plugin Name of the plugin
+msgid "WowStore – Store Builder & Product Blocks for WooCommerce"
+msgstr ""
+
 #: classes/Options.php:159
 #: classes/Options.php:160
 msgid "WowStore"

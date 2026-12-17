@@ -58,6 +58,9 @@
           filterWrapper.find(".wopb-product-deals").each(function (i, obj) {
             loopcounter(obj);
           });
+
+          // Re-init flip image, image gallery and other card scripts on the new items.
+          $(document).trigger("wopbAjaxComplete");
         },
         error: function (xhr) {
           console.error(

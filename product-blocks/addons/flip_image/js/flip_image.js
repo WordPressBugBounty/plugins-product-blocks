@@ -15,7 +15,8 @@
     function flipEvent() {
         $('.wopb-flip-image-section').each(function () {
             let that = $(this);
-            (that.parent()).on('mouseenter mouseleave', function (e) {
+            // Namespaced off/on: rebinding after AJAX must not stack handlers on old cards.
+            (that.parent()).off('.wopbFlip').on('mouseenter.wopbFlip mouseleave.wopbFlip', function (e) {
 
                 let mouseEvent = e;
                 let flipSection = $(this);

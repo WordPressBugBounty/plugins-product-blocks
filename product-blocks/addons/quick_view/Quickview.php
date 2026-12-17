@@ -498,7 +498,7 @@ class Quickview {
 								}
 							}
 								echo '<div class="wopb-cart-bottom">' . wp_kses( apply_filters( 'wopb_quick_view_bottom_cart', '', $product->get_id() ), wopb_function()->allowed_html_tags() ) . '</div>';
-							if ( wopb_function()->get_setting( 'quick_view_buy_now' ) && ! $product->is_type( 'external' ) ) {
+							if ( wopb_function()->get_setting( 'quick_view_buy_now' ) && ! $product->is_type( array( 'external', 'variable' ) ) ) {
 								$wopb_buffer_level_2 = ob_get_level();
 								ob_start();
 								try {
