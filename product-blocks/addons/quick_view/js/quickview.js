@@ -4,9 +4,57 @@
     // ------------------------
     // Quick Add to Quickview Button
 // ------------------------
+    // The control that opened Quick View gets the focus back when the modal closes.
+    let quickViewTrigger = null;
+    $(document).on('wopbModalClosed', function() {
+        if (quickViewTrigger && document.body.contains(quickViewTrigger)) {
+            // Hover-only icons are hidden again by now: show them so the trigger can take the focus.
+            const meta = $(quickViewTrigger).closest('.wopb-product-new-meta');
+            if (meta.length && !meta.hasClass('wopb-is-visible')) {
+                meta.addClass('wopb-is-visible').attr('data-wopb-focus-visible', '1');
+            }
+            quickViewTrigger.focus();
+        }
+        quickViewTrigger = null;
+    });
+
+    // Keep Tab and Shift+Tab inside the open Quick View dialog.
+    $(document).on('keydown', function(e) {
+        if (e.key !== 'Tab') {
+            return;
+        }
+        const dialog = $('.wopb-modal-content[role="dialog"][aria-modal="true"]:visible').first();
+        if (!dialog.length) {
+            return;
+        }
+        const container = dialog.closest('.wopb-modal-wrap').length ? dialog.closest('.wopb-modal-wrap') : dialog;
+        const focusable = container.find('a[href], button, input, select, textarea, [tabindex]').filter(function() {
+            return this.tabIndex >= 0 && !this.disabled && $(this).is(':visible');
+        });
+        if (!focusable.length) {
+            return;
+        }
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        const active = document.activeElement;
+        if (!container[0].contains(active)) {
+            e.preventDefault();
+            first.focus();
+        } else if (e.shiftKey && active === first) {
+            e.preventDefault();
+            last.focus();
+        } else if (!e.shiftKey && active === last) {
+            e.preventDefault();
+            first.focus();
+        }
+    });
+
     $(document).on('click', '.wopb-quickview-btn, .wopb-quick-view-navigation .wopb-nav-arrow', function(e) {
         let that = $(this);
         e.preventDefault();
+        if (that.hasClass('wopb-quickview-btn')) {
+            quickViewTrigger = this;
+        }
         const _modal = $('.wopb-modal-wrap:first');
         const _modalContent = _modal.find('.wopb-modal-content');
         const modalLoading = _modal.find('.wopb-modal-loading');
@@ -48,8 +96,16 @@
                         _modalContent.find('.wopb-quick-view-navigation').removeClass('wopb-d-none'),
                         _modalContent.find('.wopb-quick-view-zoom.wopb-zoom-2')
                     );
+                    // Announce the popup as a dialog and move the keyboard focus into it.
+                    _modalContent.attr({ role: 'dialog', 'aria-modal': 'true', tabindex: '-1' });
+                    const quickViewTitle = $.trim(_modalContent.find('.product_title, .wopb-quick-view-title, h1, h2').first().text());
+                    if (quickViewTitle) {
+                        _modalContent.attr('aria-label', quickViewTitle);
+                    }
                     setTimeout(function() {
                         that.quickViewElement(_modal, _modalContent, afterModalContent);
+                        const closeButton = _modalContent.find('.wopb-modal-close').first();
+                        (closeButton.length ? closeButton : _modalContent).trigger('focus');
                     }, 100);
                 },
                 complete:function() {

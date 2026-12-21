@@ -34,7 +34,7 @@ class Product_Title {
 
 			$wraper_before              .= '<div ' . ( isset( $attr['advanceId'] ) ? 'id="' . esc_attr( sanitize_html_class( $attr['advanceId'] ) ) . '" ' : '' ) . ' class="wp-block-product-blocks-' . esc_attr( $block_name ) . ' wopb-block-' . esc_attr( sanitize_html_class( $attr['blockId'] ) ) . ' ' . esc_attr( $attr['className'] ) . '">';
 				$wraper_before          .= '<div class="wopb-product-wrapper">';
-					$content            .= '<' . esc_attr( $title_tag ) . ' class="product_title entry-title wopb-builder-product-title">' . wp_kses_post( $product->get_title() ) . '</' . esc_attr( $title_tag ) . '>';
+					$content            .= '<' . esc_attr( $title_tag ) . ' class="product_title entry-title wopb-builder-product-title">' . wopb_function()->escape_shortcodes( wp_kses_post( $product->get_title() ) ) . '</' . esc_attr( $title_tag ) . '>';
 					$wopb_buffer_level_1 = ob_get_level();
 					ob_start();
 			try {

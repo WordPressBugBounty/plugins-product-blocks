@@ -34,6 +34,7 @@ class Initialization {
 		add_action( 'enqueue_block_editor_assets', array( $this, 'register_scripts_back_callback' ) ); // Only editor
 		add_action( 'admin_enqueue_scripts', array( $this, 'register_scripts_option_panel_callback' ) ); // Option Panel
 		add_action( 'activated_plugin', array( $this, 'wopb_plugin_activation' ) ); // Plugin Activation Call
+		add_action( 'admin_init', array( $this, 'wopb_activation_redirect' ) );
 
 		add_filter( 'block_categories_all', array( $this, 'register_category_callback' ), 10, 1 ); // Block Category Register
 		register_activation_hook( WOPB_PATH . 'product-blocks.php', array( $this, 'install_hook' ) ); // Initial Activation Call
@@ -93,13 +94,31 @@ class Initialization {
 		if ( ( defined( 'WP_CLI' ) && WP_CLI ) || wp_doing_ajax() ) {
 			return;
 		}
-		if ( $plugin == WOPB_BASE ) {
-			if ( wp_doing_ajax() || is_network_admin() || isset( $_GET['activate-multi'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only: WordPress adds this flag itself when several plugins are activated at once; it only skips the welcome redirect.
-				return;
-			}
-			wp_safe_redirect( admin_url( 'admin.php?page=wopb-settings#addons' ) );
-			exit;
+		if ( $plugin == WOPB_BASE && ! is_network_admin() ) {
+			// Redirect on the next admin page, not here: exiting now would stop a bulk activation
+			// before the other selected plugins are activated.
+			set_transient( 'wopb_activation_redirect', 1, 60 );
 		}
+	}
+
+	/**
+	 * Open the WowStore settings after a single activation.
+	 *
+	 * After a bulk activation WordPress lands on plugins.php?activate-multi=true; the redirect is dropped there.
+	 *
+	 * @since v.4.6.10
+	 * @return void
+	 */
+	public function wopb_activation_redirect() {
+		if ( ! get_transient( 'wopb_activation_redirect' ) || wp_doing_ajax() ) {
+			return;
+		}
+		delete_transient( 'wopb_activation_redirect' );
+		if ( isset( $_GET['activate-multi'] ) || is_network_admin() || ! current_user_can( 'manage_options' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only: WordPress adds this flag itself after a bulk activation; it only skips the welcome redirect.
+			return;
+		}
+		wp_safe_redirect( admin_url( 'admin.php?page=wopb-settings#addons' ) );
+		exit;
 	}
 
 	/**
@@ -369,6 +388,8 @@ class Initialization {
 					'addons'             => apply_filters( 'wopb_addons_config', array() ),
 					'addons_settings'    => apply_filters( 'wopb_settings', array() ),
 					'version'            => WOPB_VER,
+					// Server time in milliseconds: sale banners follow it, not the visitor's computer clock.
+					'serverTime'         => time() * 1000,
 					'helloBar'           => Notice::get_hellobar_config(),
 					'userInfo'           => array(
 						'name'  => $user_info->first_name ? $user_info->first_name . ( $user_info->last_name ? ' ' . $user_info->last_name : '' ) : $user_info->user_login,

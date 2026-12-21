@@ -110,6 +110,26 @@ return array(
 		'visibility' => wopb_function()->show_upsell(),
 	),
 
+	// Holiday Sale 2026: Dec 22 - Jan 17, same window as the hello bar.
+	array(
+		'key'        => $prefix . '_plugin_meta_holiday_sale_2026',
+		'start'      => '2026-12-22 00:00 Asia/Dhaka',
+		'end'        => '2027-01-17 23:59 Asia/Dhaka',
+		'text'       => __( 'Upgrade to Pro - Up to 50% Off', 'product-blocks' ),
+		'url'        => Xpo::generate_utm_link(
+			array(
+				'url'    => 'https://www.wpxpo.com/product/wowstore/pricing/',
+				'hash'   => '', // The pricing page needs no #pricing anchor.
+				'config' => array(
+					'source'   => 'db-wowstore',
+					'medium'   => 'holiday-plugin-meta',
+					'campaign' => $config['utm_campaign'],
+				),
+			)
+		),
+		'visibility' => wopb_function()->show_upsell(),
+	),
+
 );
 
 /*

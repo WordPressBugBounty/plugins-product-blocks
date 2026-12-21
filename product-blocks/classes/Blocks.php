@@ -73,7 +73,10 @@ class Blocks {
 			return;
 		}
 		$product_id  = isset( $_POST['postid'] ) ? sanitize_text_field( wp_unslash( $_POST['postid'] ) ) : '';
-		$quantity    = isset( $_POST['quantity'] ) ? sanitize_text_field( wp_unslash( $_POST['quantity'] ) ) : '';
+		// WooCommerce expects a number; a non-numeric value would end in a fatal error on every cart calculation.
+		$quantity    = isset( $_POST['quantity'] ) ? wc_stock_amount( sanitize_text_field( wp_unslash( $_POST['quantity'] ) ) ) : 1;
+		// Like WooCommerce: an empty or zero quantity adds one item; a negative one is refused by add_to_cart() below.
+		$quantity    = $quantity ? $quantity : 1;
 		$variationId = isset( $_POST['variationId'] ) ? sanitize_text_field( wp_unslash( $_POST['variationId'] ) ) : '';
 
 		$variation = isset( $_POST['variation'] ) ? wopb_function()->sanitize_cart_variation( $product_id, $variationId, map_deep( wp_unslash( $_POST['variation'] ), 'sanitize_text_field' ) ) : array();

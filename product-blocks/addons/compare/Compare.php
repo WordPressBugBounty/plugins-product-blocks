@@ -44,8 +44,14 @@ class Compare {
 		}
 		add_shortcode(
 			'wopb_compare_button',
-			function () {
-				return wp_kses( $this->get_compare( get_the_ID(), 'default' ), $this->allowed_html() );
+			function ( $atts = array() ) {
+				// [wopb_compare_button id="123"] works anywhere; without an id it needs a product in the loop.
+				$atts       = shortcode_atts( array( 'id' => 0 ), is_array( $atts ) ? $atts : array(), 'wopb_compare_button' );
+				$product_id = absint( $atts['id'] ) ? absint( $atts['id'] ) : get_the_ID();
+				if ( ! $product_id || 'product' !== get_post_type( $product_id ) ) {
+					return '';
+				}
+				return wp_kses( $this->get_compare( $product_id, 'default' ), $this->allowed_html() );
 			}
 		);
 		add_shortcode( 'wopb_compare', array( $this, 'compare_shortcode' ) );
@@ -801,7 +807,8 @@ class Compare {
 										$output .= '<span style="width: ' . esc_attr( $product->get_average_rating() ? ( $product->get_average_rating() / 5 ) * 100 : 0 ) . '%"></span>';
 									$output     .= '</div>';
 									$output     .= '<span class="wopb-review-count">';
-										$output .= esc_html( $product->get_rating_count() ) . ' ' . esc_html__( 'customer review', 'product-blocks' );
+										/* translators: %s: number of customer reviews. */
+										$output .= esc_html( sprintf( _n( '%s customer review', '%s customer reviews', $product->get_rating_count(), 'product-blocks' ), number_format_i18n( $product->get_rating_count() ) ) );
 									$output     .= '</span>';
 								$output         .= '</div>';
 								$output         .= '<div class="wopb-compare-product-price">';
@@ -1047,7 +1054,10 @@ class Compare {
 														<div class="wopb-review-content">
 															<div class="wopb-star-rating" aria-label=""><span style="width:<?php echo esc_attr( $product->get_average_rating() ? ( $product->get_average_rating() / 5 ) * 100 : 0 ); ?>%"></span></div>
 															<span class="wopb-review-count">
-													<?php echo esc_html( $product->get_rating_count() . ' customer review' ); ?>
+													<?php
+													/* translators: %s: number of customer reviews. */
+													echo esc_html( sprintf( _n( '%s customer review', '%s customer reviews', $product->get_rating_count(), 'product-blocks' ), number_format_i18n( $product->get_rating_count() ) ) );
+													?>
 															</span>
 														</div>
 												<?php

@@ -618,7 +618,9 @@ class Functions {
 
 		if (
 			$this->is_builder( $builder ) &&
-			( $archive || is_archive() || is_search() || is_product_taxonomy() || is_product_tag() || $wopb_search_builder ) && ! is_shop()
+			( $archive || is_archive() || is_search() || is_product_taxonomy() || is_product_tag() || $wopb_search_builder ) &&
+			// WooCommerce's product search (?s=…&post_type=product) is also is_shop(); it still needs the search query.
+			( ! is_shop() || is_search() || $wopb_search_builder )
 		) {
 			$query_args_before_archive = $query_args;
 			if ( $builder ) {
@@ -2601,7 +2603,24 @@ class Functions {
 			}
 		}
 
-		return $output;
+		return $this->escape_shortcodes( $output );
+	}
+
+	/**
+	 * Encode shortcode brackets in runtime output so WordPress never runs it as a shortcode.
+	 *
+	 * Block output is parsed by do_shortcode() after do_blocks() (and by Builder templates),
+	 * so text a visitor typed, such as a username or coupon code in a WooCommerce notice or
+	 * the search term, would otherwise run as "[shortcode]". &#91; and &#93; look the same
+	 * in the browser, inside text and attribute values alike.
+	 *
+	 * @param string $html Rendered HTML.
+	 * @return string
+	 *
+	 * @since v.4.6.10
+	 */
+	public function escape_shortcodes( $html ) {
+		return str_replace( array( '[', ']' ), array( '&#91;', '&#93;' ), (string) $html );
 	}
 
 	/**
@@ -2703,15 +2722,16 @@ class Functions {
 
 	public function get_builder_attr() {
 		$builder_data = '';
-		if ( is_archive() ) {
+		// Search first: WooCommerce's product search (?s=…&post_type=product) is also a post type archive.
+		if ( is_search() ) {
+			$builder_data = 'search###' . get_search_query( true );
+		} elseif ( is_archive() ) {
 			$obj = get_queried_object();
 			if ( isset( $obj->taxonomy ) ) {
 				$builder_data = 'taxonomy###' . $obj->taxonomy . '###' . $obj->slug;
 			}
-		} elseif ( is_search() ) {
-			$builder_data = 'search###' . get_search_query( true );
 		}
-		return $builder_data ? 'data-builder="' . esc_attr( $builder_data ) . '"' : '';
+		return $builder_data ? 'data-builder="' . $this->escape_shortcodes( esc_attr( $builder_data ) ) . '"' : '';
 	}
 
 	/**
@@ -2925,6 +2945,13 @@ class Functions {
 				'added' => __( 'Product added to the cart.', 'product-blocks' ),
 				'error' => __( 'The product could not be added to the cart. Please try again.', 'product-blocks' ),
 				'close' => __( 'Close', 'product-blocks' ),
+			),
+			// Accessible names for the icon-only Quick View, Wishlist and Compare controls.
+			'a11y'              => array(
+				'quick_view' => __( 'Quick view', 'product-blocks' ),
+				'wishlist'   => __( 'Add to wishlist', 'product-blocks' ),
+				'compare'    => __( 'Add to compare', 'product-blocks' ),
+				'close'      => __( 'Close', 'product-blocks' ),
 			),
 		);
 		$wopb_core_localize = array_merge( $wopb_core_localize, $this->get_endpoint_urls() );

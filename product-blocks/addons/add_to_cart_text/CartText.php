@@ -36,7 +36,8 @@ class CartText {
 			$p_type = $product->get_type();
 			if ( in_array( $p_type, array( 'simple', 'grouped', 'external', 'variable' ) ) ) {
 				// The single-product button (also used in the Quick View popup) takes the single text.
-				$is_single = is_product() || 'woocommerce_product_single_add_to_cart_text' === current_filter();
+				// Product loops (grids, related and upsell products) keep the archive text, even on a product page.
+				$is_single = 'woocommerce_product_single_add_to_cart_text' === current_filter();
 				$temp      = wopb_function()->get_setting( 'cart_text_' . ( $is_single ? 'single' : 'archive' ) . '_' . $p_type );
 				if ( $temp ) {
 					$add_to_cart_text = $temp;

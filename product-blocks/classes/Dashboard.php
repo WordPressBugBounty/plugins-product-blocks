@@ -189,12 +189,16 @@ class Dashboard {
 	 */
 	public function addon_block_action( $server ) {
 		$post        = $server->get_params();
-		$addon_name  = sanitize_text_field( $post['key'] );
-		$addon_value = sanitize_text_field( $post['value'] );
+		$addon_name  = isset( $post['key'] ) ? sanitize_text_field( $post['key'] ) : '';
+		$addon_value = isset( $post['value'] ) ? sanitize_text_field( $post['value'] ) : '';
 
-		if ( $addon_name ) {
-			wopb_function()->set_setting( $addon_name, $addon_value );
+		if ( ! $addon_name ) {
+			return array(
+				'success' => false,
+				'message' => __( 'No addon or block was given.', 'product-blocks' ),
+			);
 		}
+		wopb_function()->set_setting( $addon_name, $addon_value );
 
 		return array(
 			'success' => true,

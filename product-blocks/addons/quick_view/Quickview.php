@@ -275,7 +275,7 @@ class Quickview {
 		?>
 		<div class="wopb-modal-header">
 			<?php if ( wopb_function()->get_setting( 'quick_view_close_button' ) === 'yes' ) { ?>
-				<a class="wopb-modal-close">
+				<a class="wopb-modal-close" role="button" tabindex="0" aria-label="<?php esc_attr_e( 'Close', 'product-blocks' ); ?>">
 					<?php echo wp_kses( wopb_function()->svg_icon( 'close' ), $this->allowed_html_tag ); ?>
 				</a>
 			<?php } ?>
@@ -291,7 +291,7 @@ class Quickview {
 		</div>
 		<?php if ( 'yes' === $image_effect && 'popup' === $image_effect_type ) { ?>
 			<div class="wopb-quick-view-zoom wopb-zoom-2 wopb-d-none">
-				<a class="wopb-zoom-close wopb-modal-close-icon"></a>
+				<a class="wopb-zoom-close wopb-modal-close-icon" role="button" tabindex="0" aria-label="<?php esc_attr_e( 'Close', 'product-blocks' ); ?>"></a>
 				<img alt="Zoom Image" src="">
 			</div>
 			<?php
@@ -488,7 +488,14 @@ class Quickview {
 							try {
 								add_action( 'woocommerce_before_quantity_input_field', array( $this, 'quick_view_before_add_to_cart_quantity' ) );
 								add_action( 'woocommerce_after_quantity_input_field', array( $this, 'quick_view_after_add_to_cart_quantity' ) );
+								// The modal already has its own stock line; don't print WooCommerce's a second time.
+								$content_keys = wp_list_pluck( $view_contents, 'key' );
+								$shows_stock  = 3 == $quick_view_layout ? in_array( 'rating', $content_keys, true ) : in_array( 'stock_status', $content_keys, true ); // phpcs:ignore Universal.Operators.StrictComparisons.LooseEqual -- the layout setting may be a string or an int.
+								if ( $shows_stock ) {
+									add_filter( 'woocommerce_get_stock_html', '__return_empty_string', 99 );
+								}
 								woocommerce_template_single_add_to_cart();
+								remove_filter( 'woocommerce_get_stock_html', '__return_empty_string', 99 );
 								echo wp_kses( ob_get_clean(), $this->allowed_cart_html() );
 							} finally {
 								while ( ob_get_level() > $wopb_buffer_level_1 ) {
@@ -550,8 +557,13 @@ class Quickview {
 		?>
 		<div class="wopb-product-stock-status">
 			<?php
+			$availability = $product->get_availability();
 			if ( $product->get_stock_status() === 'instock' ) {
-				echo '<span class="wopb-product-in-stock">' . esc_html__( 'In Stock', 'product-blocks' ) . '</span>';
+				// Show WooCommerce's own text ("10 in stock") when it has one, so the modal matches the product page.
+				$in_stock_text = ! empty( $availability['availability'] ) ? $availability['availability'] : __( 'In Stock', 'product-blocks' );
+				echo '<span class="wopb-product-in-stock">' . esc_html( $in_stock_text ) . '</span>';
+			} elseif ( $product->get_stock_status() === 'onbackorder' ) {
+				echo '<span class="wopb-product-in-stock">' . esc_html( ! empty( $availability['availability'] ) ? $availability['availability'] : __( 'Available on backorder', 'product-blocks' ) ) . '</span>';
 			} elseif ( $product->get_stock_status() === 'outofstock' ) {
 				echo '<span class="wopb-product-out-stock">' . esc_html__( 'Out of stock', 'product-blocks' ) . '</span>';
 			}
@@ -684,11 +696,17 @@ class Quickview {
 	 * @return null
 	 * @since v.3.1.5
 	 */
-	public function quick_view_shortcode() {
+	public function quick_view_shortcode( $atts = array() ) {
+		// [wopb_quick_view_button id="123"] works anywhere; without an id it needs a product in the loop.
+		$atts       = shortcode_atts( array( 'id' => 0 ), is_array( $atts ) ? $atts : array(), 'wopb_quick_view_button' );
+		$product_id = absint( $atts['id'] ) ? absint( $atts['id'] ) : get_the_ID();
+		if ( ! $product_id || 'product' !== get_post_type( $product_id ) ) {
+			return '';
+		}
 		$wopb_buffer_level_3 = ob_get_level();
 		ob_start();
 		try {
-			$this->quick_view_button();
+			$this->quick_view_button( $product_id );
 			return wp_kses( ob_get_clean(), wopb_function()->allowed_html_tags() );
 		} finally {
 			while ( ob_get_level() > $wopb_buffer_level_3 ) {
@@ -699,12 +717,12 @@ class Quickview {
 		}
 	}
 
-	public function quick_view_button() {
+	public function quick_view_button( $product_id = 0 ) {
 		global $wp_query;
 		$params = array(
 			'source'  => 'default',
 			'post'    => new \WP_Query( $wp_query->query_vars ),
-			'post_id' => get_the_ID(),
+			'post_id' => $product_id ? absint( $product_id ) : get_the_ID(),
 		);
 		echo wp_kses( (string) $this->get_quick_view( $params ), wopb_function()->allowed_html_tags() );
 	}
@@ -1075,7 +1093,7 @@ class QuickviewRenderProductGalleryCallback {
 							?>
 						</div>
 						<?php if ( $save_percentage ) { ?>
-							<span class="wopb-quick-view-sale">-
+							<span class="wopb-quick-view-sale">
 								<span><?php echo esc_html__( 'Sale!', 'product-blocks' ); ?></span>
 							</span>
 						<?php } ?>

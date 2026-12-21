@@ -4,7 +4,7 @@ Tags: woocommerce builder, woocommerce blocks, woocommerce wishlist, variation s
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 4.6.9
+Stable tag: 4.6.10
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -263,6 +263,30 @@ WowStore includes open source libraries (React, Slick, flexMenu and others) unde
 9. WooCommerce Compare
 
 == Changelog ==
+= 4.6.10 - 21 December 2026 =
+* Security: Hardened the output of the Cart, My Account, Checkout, Thank You, Archive Title, Product Review, Product Tab and product title blocks against shortcode injection.
+* Fix: Add to cart with a non-numeric quantity caused a critical error on the cart; a negative quantity is now refused, as in WooCommerce.
+* Fix: Products on backorder showed no stock text while the Backorder addon was on.
+* Fix: WooCommerce product search (?s=…&post_type=product) listed the newest products instead of the search results.
+* Fix: Search result count reads "1 Product" / "3 Products" and its default words are translatable.
+* Fix: Builder pages past the last product (e.g. /shop/page/99/ or the last search page) now return a 404.
+* Fix: Product Grid AJAX pagination, Load More and filter tabs showed an empty page when the block had no saved page ID.
+* Fix: Quick View showed the stock status twice and a dash before the Sale badge.
+* Fix: Quick View and Compare button shortcodes accept a product id, e.g. [wopb_quick_view_button id="123"].
+* Fix: Compare shows "1 customer review" / "2 customer reviews" and the text is translatable.
+* Fix: Add to Cart Text used the single product text for product grids on product pages.
+* Fix: Bulk-activating WowStore together with other plugins stopped the remaining plugins from activating.
+* Fix: Only administrators can edit Builder templates.
+* Fix: Quick View, Wishlist and Compare buttons can be reached and used with the keyboard, and Quick View opens as an accessible dialog.
+* Fix: Quick View, Wishlist and Compare icons show on touch devices.
+* Fix: Star ratings showed empty stars with themes that set lowercase text.
+* Fix: Cart Table and Checkout Coupon style settings were overridden by theme styles. Update the template once to apply.
+* Fix: Product Cart wrapper background showed red in the editor.
+* Fix: A deleted wishlist page produced broken wishlist links.
+* Fix: Product Stock default labels are translatable.
+* Fix: PHP warnings in two admin REST requests sent without parameters.
+* Update: Coding standard fixes and an updated translation template.
+
 = 4.6.9 - 17 December 2026 =
 * New: Archive Title block shows the search result count in the Product Search template.
 * Update: Builder dashboard shows icons on Set to Draft / Set to Publish and a colored status dot beside each template.
@@ -281,15 +305,5 @@ WowStore includes open source libraries (React, Slick, flexMenu and others) unde
 * Fix: Style settings that didn't apply: List icon, text and subtext colors; Social Share label, icon size and radius; Product Tab padding; Column width in row direction.
 * Fix: Product Grid #2 shows the Hot badge only on featured products.
 * Fix: Checkout Shipping "Ship to a different address" checkbox tick alignment.
-
-= 4.6.8 - 14 December 2026 =
-* Update: Block settings tabs stay pinned below the sidebar header while you scroll.
-* Update: Overlay, blend mode and shape divider settings moved to the Style tab in the Row, Column, Banner and Product Slider blocks and in image overlays.
-* Update: Banner Link has its own settings panel.
-* Update: Row Layout picker matches the Layout picker.
-* Fix: Some block settings reset after saving and reloading the page, including Product List #1 vertical alignment, Product Slider image overlay, Row breakpoint, Wrapper z-index, Archive Title excerpt alignment and the Product Cart, Product Image and Product Tab backgrounds.
-* Fix: Range and number fields no longer lose their value on reload after it is limited to the allowed range.
-* Fix: Broken block icons in the premade layouts list.
-* Fix: Banner content now uses the full width of the banner.
 
 [See changelog for all versions](https://plugins.svn.wordpress.org/product-blocks/trunk/changelog.txt).

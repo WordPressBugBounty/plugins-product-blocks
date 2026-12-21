@@ -118,6 +118,21 @@ class Builder {
 			'show_in_nav_menus'   => false,
 			'exclude_from_search' => true,
 			'capability_type'     => 'page',
+			// Templates change the whole storefront: only users who can open the WowStore Builder may edit them.
+			'map_meta_cap'        => true,
+			'capabilities'        => array(
+				'edit_posts'             => 'manage_options',
+				'edit_others_posts'      => 'manage_options',
+				'edit_private_posts'     => 'manage_options',
+				'edit_published_posts'   => 'manage_options',
+				'publish_posts'          => 'manage_options',
+				'read_private_posts'     => 'manage_options',
+				'delete_posts'           => 'manage_options',
+				'delete_private_posts'   => 'manage_options',
+				'delete_published_posts' => 'manage_options',
+				'delete_others_posts'    => 'manage_options',
+				'create_posts'           => 'manage_options',
+			),
 		);
 		register_post_type( 'wopb_builder', $args );
 	}

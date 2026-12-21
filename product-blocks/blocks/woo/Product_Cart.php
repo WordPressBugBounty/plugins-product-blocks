@@ -100,7 +100,8 @@ class Product_Cart {
 		add_filter( 'safe_style_css', array( $this, 'allow_transition_style' ) );
 		$html = wp_kses( $html, $allowed );
 		remove_filter( 'safe_style_css', array( $this, 'allow_transition_style' ) );
-		return $html;
+		// The form repeats the product name (quantity label): its brackets must not run as a shortcode.
+		return wopb_function()->escape_shortcodes( $html );
 	}
 
 	/**

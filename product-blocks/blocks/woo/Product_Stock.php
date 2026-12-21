@@ -49,10 +49,11 @@ class Product_Stock {
 				)
 			);
 
+			// The default English labels are shown translated; custom labels stay as typed.
 			$labels = array(
-				'instock'     => $attr['stockInLabel'],
-				'outofstock'  => $attr['stockOutLabel'],
-				'onbackorder' => $attr['stockBackLabel'],
+				'instock'     => 'In Stock' === $attr['stockInLabel'] ? __( 'In Stock', 'product-blocks' ) : $attr['stockInLabel'],
+				'outofstock'  => 'Out of Stock' === $attr['stockOutLabel'] ? __( 'Out of Stock', 'product-blocks' ) : $attr['stockOutLabel'],
+				'onbackorder' => 'Available on backorder' === $attr['stockBackLabel'] ? __( 'Available on backorder', 'product-blocks' ) : $attr['stockBackLabel'],
 			);
 
 			// Tracked in-stock products keep WooCommerce's remaining quantity text, e.g. "5 in stock".

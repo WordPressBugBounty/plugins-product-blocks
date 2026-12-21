@@ -42,7 +42,7 @@ function wopb_get_call_price_opt( $config ) {
 		'wopb_call_for_price' => array(
 			'label' => __( 'Call for Price', 'product-blocks' ),
 			'attr'  => array(
-				'tab'                    => array(
+				'tab' => array(
 					'type'    => 'tab',
 					'options' => array(
 

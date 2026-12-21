@@ -145,6 +145,33 @@ return array(
 		'visibility' => wopb_function()->show_upsell(),
 	),
 
+	// Holiday Sale 2026: Dec 22 - Jan 17.
+	array(
+		'key'                => $prefix . '_helloBar_holiday_sale_2026_1',
+		'start'              => '2026-12-22 00:00 Asia/Dhaka',
+		'end'                => '2027-01-17 23:59 Asia/Dhaka',
+		'text'               => sprintf(
+			/* translators: %s: plugin brand name. {{…}} renders bold. */
+			__( '{{%s}} – Unlock All Premium Features & Save Up to 50%% Off –', 'product-blocks' ),
+			$brand_name
+		),
+		'highlight'          => '', // Emphasis is inline via {{…}}.
+		'button_text'        => __( 'Upgrade Now', 'product-blocks' ),
+		'countdown_duration' => 0, // Seconds; 0 hides the countdown.
+		'url'                => Xpo::generate_utm_link(
+			array(
+				'url'    => 'https://www.wpxpo.com/product/wowstore/pricing/',
+				'hash'   => '', // The pricing page needs no #pricing anchor.
+				'config' => array(
+					'source'   => 'db-wowstore',
+					'medium'   => 'holiday-hellobar',
+					'campaign' => $config['utm_campaign'],
+				),
+			)
+		),
+		'visibility'         => wopb_function()->show_upsell(),
+	),
+
 );
 
 /*

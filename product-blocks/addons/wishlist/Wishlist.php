@@ -89,7 +89,9 @@ class Wishlist {
 		$wishlist_page = wopb_function()->get_setting( 'wishlist_page' );
 		$action_added  = wopb_function()->get_setting( 'wishlist_action_added' );
 		$action        = 'add';
-		$redirect      = $wishlist_page && 'redirect' === $action_added ? ( ' data-redirect="' . esc_url( get_permalink( $wishlist_page ) ) . '"' ) : '';
+		// A deleted or unpublished wishlist page gives no link: don't redirect shoppers to it.
+		$wishlist_url  = $wishlist_page && 'publish' === get_post_status( $wishlist_page ) ? get_permalink( $wishlist_page ) : '';
+		$redirect      = $wishlist_url && 'redirect' === $action_added ? ( ' data-redirect="' . esc_url( $wishlist_url ) . '"' ) : '';
 		if ( ! empty( $data['action'] ) && 'menu_block' === $data['action'] ) {
 			$action = 'menu_block';
 		}
@@ -290,7 +292,7 @@ class Wishlist {
 		$wishlist_data = empty( $ids ) ? $this->get_wishlist_id() : $this->sanitize_wishlist_ids( $ids );
 
 		if ( count( $wishlist_data ) > 0 ) {
-			$wishlist_page = $this->wishlist_page ? get_permalink( $this->wishlist_page ) : '#';
+			$wishlist_page = $this->wishlist_page && 'publish' === get_post_status( $this->wishlist_page ) ? get_permalink( $this->wishlist_page ) : '';
 			$redirect_cart = wopb_function()->get_setting( 'wishlist_redirect_cart' );
 
 			$html         .= '<div class="wopb-modal-body">';
@@ -339,7 +341,9 @@ class Wishlist {
 			}
 						$html         .= '<div class="wopb-wishlist-product-footer">';
 							$html     .= '<span>';
+			if ( $wishlist_page ) {
 								$html .= '<a href="' . esc_url( $wishlist_page ) . '">' . esc_html__( 'Open Wishlist Page', 'product-blocks' ) . '</a>';
+			}
 							$html     .= '</span>';
 							$html     .= '<span>';
 								$html .= '<a href="#" class="wopb-wishlist-cart-added" data-action="cart_remove_all" ' . ( $redirect_cart ? 'data-redirect="' . esc_url( wc_get_cart_url() ) . '"' : '' ) . ' data-postid="' . esc_attr( implode( ',', $wishlist_data ) ) . '">' . esc_html__( 'Add All To Cart', 'product-blocks' ) . '</a>';

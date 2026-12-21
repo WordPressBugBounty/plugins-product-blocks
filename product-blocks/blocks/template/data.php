@@ -5,7 +5,7 @@ defined( 'ABSPATH' ) || exit;
 
 global $product;
 $post_id        = $product->get_id();
-$title          = $product->get_name();
+$title          = wopb_function()->escape_shortcodes( $product->get_name() ); // Brackets in a product name must not run as a shortcode.
 $titlelink      = get_permalink( $post_id );
 $post_thumb_id  = get_post_thumbnail_id( $post_id );
 $_sales         = $product ? $product->get_sale_price() : 0;

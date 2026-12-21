@@ -354,17 +354,26 @@ class Notice {
 		// Only the keys of this plugin's own hello-bar promos name a transient, so a request
 		// can't write or overwrite an option of its own choosing.
 		if ( 'hello_bar' === $type && '' !== $id ) {
-			$hellobar_keys = array();
+			$hellobar_ends = array();
 			foreach ( self::get_promos( 'hellobar' ) as $promo ) {
 				if ( ! empty( $promo['key'] ) ) {
-					$hellobar_keys[] = (string) $promo['key'];
+					$hellobar_ends[ (string) $promo['key'] ] = isset( $promo['end'] ) ? (string) $promo['end'] : '';
 				}
 			}
-			if ( ! in_array( $id, $hellobar_keys, true ) ) {
+			if ( ! array_key_exists( $id, $hellobar_ends ) ) {
 				return new \WP_Error( 'wopb_invalid_hello_bar', __( 'Unknown hello bar.', 'product-blocks' ), array( 'status' => 400 ) );
 			}
-			// we are setting the transient for 15 days to hide the hello bar.
-			Xpo::set_transient_without_cache( $id, 'hide', 15 * DAY_IN_SECONDS );
+			// Hide the dismissed bar until its promo ends (at least 15 days), so it doesn't come back mid-sale.
+			$hide_for = 15 * DAY_IN_SECONDS;
+			if ( '' !== $hellobar_ends[ $id ] ) {
+				try {
+					$ends_in  = ( new \DateTimeImmutable( $hellobar_ends[ $id ] ) )->getTimestamp() - time() + DAY_IN_SECONDS;
+					$hide_for = max( $hide_for, $ends_in );
+				} catch ( \Exception $e ) {
+					$hide_for = 15 * DAY_IN_SECONDS;
+				}
+			}
+			Xpo::set_transient_without_cache( $id, 'hide', $hide_for );
 		}
 
 		return new \WP_REST_Response(

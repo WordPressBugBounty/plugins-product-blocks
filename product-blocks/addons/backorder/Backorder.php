@@ -366,6 +366,9 @@ class Backorder {
 			 */
 			$message = apply_filters( 'wopb_backorder_available_message', '', $product, 'stock' );
 
+			// Without a custom message, keep WooCommerce's own text ("Available on backorder").
+			$message = '' !== trim( (string) $message ) ? $message : $html;
+
 			$html      = '<div class="wopb-backorder-wrapper">';
 			$html     .= '<div class="wopb-singlepage-backorder-message">';
 				$html .= wp_kses_post( $message );

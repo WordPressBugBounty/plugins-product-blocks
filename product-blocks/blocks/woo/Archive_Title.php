@@ -160,29 +160,32 @@ class Archive_Title {
 
 			$prefix = ( $attr['prefixShow'] && $attr['prefixText'] ) ? '<span class="wopb-archive-prefix">' . esc_html( $attr['prefixText'] ) . '</span> ' : '';
 
-			$name = ( $data['title'] ) ? '<' . esc_attr( $attr['titleTag'] ) . ' class="wopb-archive-name">' . $prefix . esc_html( $data['title'] ) . '</' . esc_attr( $attr['titleTag'] ) . '>' : '';
+			$name = ( $data['title'] ) ? '<' . esc_attr( $attr['titleTag'] ) . ' class="wopb-archive-name">' . $prefix . wopb_function()->escape_shortcodes( esc_html( $data['title'] ) ) . '</' . esc_attr( $attr['titleTag'] ) . '>' : '';
 
 			$excerpt = ( $attr['excerptShow'] && $data['desc'] ) ? '<div class="wopb-archive-desc">' . wp_kses_post( $data['desc'] ) . '</div>' : '';
 
-			// Product Search template: the excerpt (empty on search pages) shows Prefix + result count + Suffix.
-			if ( $attr['excerptShow'] && $this->is_search_template() ) {
-				$count_parts = array();
-				$count_text  = array();
-				$count       = $this->search_result_count();
-				foreach ( array( $attr['searchCountPrefix'], null, $attr['searchCountSuffix'] ) as $part ) {
-					if ( null === $part ) {
-						$count_parts[] = '<span class="wopb-archive-count">' . esc_html( number_format_i18n( $count ) ) . '</span>';
-						$count_text[]  = (string) $count;
-					} elseif ( is_string( $part ) && '' !== trim( $part ) ) {
-						$count_parts[] = esc_html( trim( $part ) );
-						$count_text[]  = trim( $part );
-					}
+		// Product Search template: the excerpt (empty on search pages) shows Prefix + result count + Suffix.
+		if ( $attr['excerptShow'] && $this->is_search_template() ) {
+			$count_parts = array();
+			$count_text  = array();
+			$count       = $this->search_result_count();
+			// The default words are translated and the suffix follows the count ("1 Product", "3 Products").
+			$count_pre   = 'Show' === $attr['searchCountPrefix'] ? __( 'Show', 'product-blocks' ) : $attr['searchCountPrefix'];
+			$count_suf   = 'Product' === $attr['searchCountSuffix'] ? _n( 'Product', 'Products', $count, 'product-blocks' ) : $attr['searchCountSuffix'];
+			foreach ( array( $count_pre, null, $count_suf ) as $part ) {
+				if ( null === $part ) {
+					$count_parts[] = '<span class="wopb-archive-count">' . esc_html( number_format_i18n( $count ) ) . '</span>';
+					$count_text[]  = (string) $count;
+				} elseif ( is_string( $part ) && '' !== trim( $part ) ) {
+					$count_parts[] = esc_html( trim( $part ) );
+					$count_text[]  = trim( $part );
 				}
-				$data['desc'] = implode( ' ', $count_text );
-				$excerpt      = '<div class="wopb-archive-desc wopb-archive-search-count">' . implode( ' ', $count_parts ) . '</div>';
 			}
+			$data['desc'] = implode( ' ', $count_text );
+			$excerpt      = '<div class="wopb-archive-desc wopb-archive-search-count">' . implode( ' ', $count_parts ) . '</div>';
+		}
 
-			$img = ( $attr['showImage'] && $data['image'] ) ? '<img class="wopb-archive-image" src="' . esc_url( $data['image'] ) . '" alt="' . esc_attr( $data['title'] ) . '"/>' : '';
+			$img = ( $attr['showImage'] && $data['image'] ) ? '<img class="wopb-archive-image" src="' . esc_url( $data['image'] ) . '" alt="' . wopb_function()->escape_shortcodes( esc_attr( $data['title'] ) ) . '"/>' : '';
 
 			/**
 			 * Filters the inner markup of a block, so an extension can draw a layout this plugin doesn't have.

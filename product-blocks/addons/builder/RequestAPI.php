@@ -174,7 +174,7 @@ class RequestAPI {
 	public function condition_settings_action( $server ) {
 		global $wpdb;
 		$post         = $server->get_params();
-		$search_type  = explode( '###', sanitize_text_field( $post['type'] ) );
+		$search_type  = explode( '###', isset( $post['type'] ) ? sanitize_text_field( $post['type'] ) : '' );
 		$search_term  = isset( $post['term'] ) ? sanitize_text_field( $post['term'] ) : '';
 		$title_return = isset( $post['title_return'] ) ? rest_sanitize_boolean( $post['title_return'] ) : '';
 		switch ( $search_type[0] ) {

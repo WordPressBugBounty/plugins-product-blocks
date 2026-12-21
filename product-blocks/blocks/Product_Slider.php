@@ -191,7 +191,7 @@ class Product_Slider {
 
 	public function content_section( $product, $attr ) {
 		$attr['titleTag'] = in_array( $attr['titleTag'], wopb_function()->allowed_block_tags(), true ) ? $attr['titleTag'] : 'h3';
-		$product_title    = $product->get_name();
+		$product_title    = wopb_function()->escape_shortcodes( $product->get_name() );
 		?>
 		<div class="wopb-content-section">
 			<?php
@@ -305,7 +305,7 @@ class Product_Slider {
 					break;
 			}
 		}
-		$product_title = $product->get_name();
+		$product_title = wopb_function()->escape_shortcodes( $product->get_name() );
 		?>
 		<div class="wopb-image-section">
 			<span class="wopb-product-image">

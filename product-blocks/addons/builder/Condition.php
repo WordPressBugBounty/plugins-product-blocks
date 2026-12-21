@@ -38,8 +38,61 @@ class Condition {
 		if ( ! $builder || false === strpos( $builder->post_content, '<!-- wp:product-blocks/' ) ) {
 			return $preempt;
 		}
+		// Only keep pages a grid can really reach; /shop/page/99/ past the last product stays a 404.
+		$per_page = $this->smallest_grid_page_size( parse_blocks( $builder->post_content ), max( 1, (int) $wp_query->get( 'posts_per_page' ) ) );
+		if ( $per_page ) {
+			$count_args = array_merge(
+				$wp_query->query_vars,
+				array(
+					'paged'          => 1,
+					'page'           => '',
+					'posts_per_page' => 1,
+					'fields'         => 'ids',
+					'no_found_rows'  => false,
+				)
+			);
+			// A plain search (?s= without post_type) also counts posts and pages; the template's grids list products only.
+			if ( $wp_query->is_search() ) {
+				$count_args['post_type'] = 'product';
+			}
+			$count      = new \WP_Query( $count_args );
+			if ( $paged > (int) ceil( (int) $count->found_posts / $per_page ) ) {
+				// Past the last product: a 404 even when the main query (e.g. a plain search) still has posts there.
+				$wp_query->set_404();
+				status_header( 404 );
+				nocache_headers();
+				return true;
+			}
+		}
 		status_header( 200 );
 		return true;
+	}
+
+	/**
+	 * Smallest products-per-page of the WowStore product grids and lists in a block tree.
+	 *
+	 * A grid without its own queryNumber renders its default of 6, or fewer when the main query
+	 * shows fewer per page, so its reachable pages are never cut short.
+	 *
+	 * @param array $blocks       Parsed blocks.
+	 * @param int   $query_number Products per page of the main query.
+	 * @return int 0 when the tree has no product grid or list.
+	 */
+	private function smallest_grid_page_size( $blocks, $query_number ) {
+		$smallest = 0;
+		foreach ( $blocks as $block ) {
+			if ( ! empty( $block['blockName'] ) && preg_match( '#^product-blocks/product-(grid-\d|list-\d)$#', $block['blockName'] ) ) {
+				$size     = isset( $block['attrs']['queryNumber'] ) ? max( 1, (int) $block['attrs']['queryNumber'] ) : min( 6, $query_number );
+				$smallest = $smallest ? min( $smallest, $size ) : $size;
+			}
+			if ( ! empty( $block['innerBlocks'] ) ) {
+				$inner = $this->smallest_grid_page_size( $block['innerBlocks'], $query_number );
+				if ( $inner ) {
+					$smallest = $smallest ? min( $smallest, $inner ) : $inner;
+				}
+			}
+		}
+		return $smallest;
 	}
 
 	public function checkfor_header_footer() {

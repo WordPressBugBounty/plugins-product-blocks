@@ -33,7 +33,7 @@ function wopb_get_backorder_opt( $config ) {
 		'wopb_backorder' => array(
 			'label' => __( 'Backorder', 'product-blocks' ),
 			'attr'  => array(
-				'tab'               => (object) array(
+				'tab' => (object) array(
 					'type'    => 'tab',
 					'options' => array(
 						'settings' => (object) array(

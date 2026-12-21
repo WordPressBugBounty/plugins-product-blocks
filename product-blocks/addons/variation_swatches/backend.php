@@ -33,7 +33,7 @@ function wopb_get_variation_swatches_settings( $config ) {
 		'wopb_variation_swatches' => array(
 			'label' => __( 'Variation Swatches', 'product-blocks' ),
 			'attr'  => array(
-				'tab'                      => (object) array(
+				'tab' => (object) array(
 					'type'    => 'tab',
 					'options' => array(
 						'settings' => (object) array(

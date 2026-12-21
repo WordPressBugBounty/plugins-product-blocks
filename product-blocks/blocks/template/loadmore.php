@@ -6,9 +6,11 @@ global $wpdb;
 global $wp_query;
 $query_vars     = $wp_query->query_vars;
 $queried_object = get_queried_object();
+// Inside the product loop get_the_ID() is a product: on a singular page use the queried page instead.
+$host_post_id   = is_singular() && ! wopb_function()->is_builder() ? get_queried_object_id() : wopb_function()->get_ID();
 $page_post_id   = ! empty( $attr['currentPostId'] )
 	? absint( $attr['currentPostId'] )
-	: absint( wopb_function()->get_page_post_id( wopb_function()->get_ID(), $attr['blockId'] ) );
+	: absint( wopb_function()->get_page_post_id( $host_post_id, $attr['blockId'] ) );
 $page_post_id   = $page_post_id ? $page_post_id : ( ! empty( $attr['page_post_id'] ) ? absint( $attr['page_post_id'] ) : '' );
 /**
  * Filters the attributes the next page of a block is built from, besides its own settings.

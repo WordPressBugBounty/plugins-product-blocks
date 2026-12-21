@@ -137,7 +137,8 @@ class Product_Tab {
 							ob_start();
 							try {
 								call_user_func( $product_tab['callback'], $key, $product_tab );
-								$content .= wp_kses( ob_get_clean(), wopb_function()->allowed_form_html( array( 'span' => array( 'aria-level' => true ) ) ) );
+								// Tab output (reviews, attributes) can hold visitor text: keep its brackets from running as shortcodes.
+								$content .= wopb_function()->escape_shortcodes( wp_kses( ob_get_clean(), wopb_function()->allowed_form_html( array( 'span' => array( 'aria-level' => true ) ) ) ) );
 							} finally {
 								while ( ob_get_level() > $wopb_buffer_level_2 ) {
 									if ( ! ob_end_clean() ) {

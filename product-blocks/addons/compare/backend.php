@@ -100,7 +100,7 @@ function wopb_get_compare_settings( $config ) {
 		'wopb_compare' => array(
 			'label' => __( 'Compare', 'product-blocks' ),
 			'attr'  => array(
-				'tab'             => (object) array(
+				'tab' => (object) array(
 					'type'    => 'tab',
 					'options' => array(
 						'settings' => (object) array(

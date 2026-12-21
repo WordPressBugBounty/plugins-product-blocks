@@ -871,6 +871,95 @@
     }
   });
 
+  // ------------------------
+  // Keyboard access for the icon controls (Quick View, Wishlist, Compare, modal close)
+  // ------------------------
+  const wopbKeyControls =
+    ".wopb-quickview-btn, .wopb-wishlist-add, .wopb-compare-btn, .wopb-modal-close, .wopb-zoom-close";
+  const wopbA11yControls = function () {
+    const text =
+      typeof wopb_core !== "undefined" && wopb_core.a11y ? wopb_core.a11y : {};
+    $(wopbKeyControls).each(function () {
+      const el = $(this);
+      if (el.is("a[href], button, input, select, textarea")) {
+        return;
+      }
+      if (!el.attr("role")) {
+        el.attr("role", "button");
+      }
+      if (el.attr("tabindex") === undefined) {
+        el.attr("tabindex", "0");
+      }
+      // Icon-only controls (text shown only as a hover tooltip) get a name.
+      if (
+        !el.attr("aria-label") &&
+        (el.find(".wopb-tooltip-text").length || !$.trim(el.text()))
+      ) {
+        let label = text.close;
+        if (el.hasClass("wopb-quickview-btn")) {
+          label = text.quick_view;
+        } else if (el.hasClass("wopb-wishlist-add")) {
+          label = text.wishlist;
+        } else if (el.hasClass("wopb-compare-btn")) {
+          label = text.compare;
+        }
+        if (label) {
+          el.attr("aria-label", label);
+        }
+      }
+    });
+  };
+  $(wopbA11yControls);
+  $(document).on("ajaxComplete wopbAjaxComplete", wopbA11yControls);
+  // Hover-only meta icons: show them while the keyboard focus is inside the product item.
+  let wopbTabForward = false;
+  document.addEventListener(
+    "keydown",
+    function (e) {
+      wopbTabForward = "Tab" === e.key && !e.shiftKey;
+    },
+    true,
+  );
+  $(document).on("focusin", ".wopb-block-item", function (e) {
+    const meta = $(this).find(".wopb-product-new-meta").first();
+    if (!meta.length || meta.hasClass("wopb-is-visible")) {
+      return;
+    }
+    meta.addClass("wopb-is-visible").attr("data-wopb-focus-visible", "1");
+    // The icons come before the image link in the markup: a forward Tab into the item
+    // starts on the first icon, as it would if the icons had been visible.
+    const from = e.relatedTarget;
+    const first = meta.find('[tabindex="0"]').first();
+    if (
+      wopbTabForward &&
+      first.length &&
+      !meta[0].contains(e.target) &&
+      (!from || !this.contains(from)) &&
+      e.target.compareDocumentPosition(meta[0]) & Node.DOCUMENT_POSITION_PRECEDING
+    ) {
+      first.trigger("focus");
+    }
+  });
+  $(document).on("focusout", ".wopb-block-item", function (e) {
+    if (e.relatedTarget && this.contains(e.relatedTarget)) {
+      return;
+    }
+    $(this)
+      .find('.wopb-product-new-meta[data-wopb-focus-visible="1"]')
+      .removeClass("wopb-is-visible")
+      .removeAttr("data-wopb-focus-visible");
+  });
+  $(document).on("keydown", wopbKeyControls, function (e) {
+    if (e.target !== this || (e.key !== "Enter" && e.key !== " ")) {
+      return;
+    }
+    if ($(this).is("a[href], button, input, select, textarea")) {
+      return;
+    }
+    e.preventDefault();
+    $(this).trigger("click");
+  });
+
   $.fn.modalClose = function () {
     const _modal = $(".wopb-modal-wrap.active");
     const afterModalContent = _modal.find(".wopb-after-modal-content");

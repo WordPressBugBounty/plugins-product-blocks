@@ -38,7 +38,8 @@ class Product_Review {
 				ob_start();
 			try {
 				comments_template();
-				$content .= wp_kses( ob_get_clean(), wopb_function()->allowed_form_html( array( 'span' => array( 'aria-level' => true ) ) ) );
+				// Reviews are visitor text: keep their brackets from running as shortcodes.
+				$content .= wopb_function()->escape_shortcodes( wp_kses( ob_get_clean(), wopb_function()->allowed_form_html( array( 'span' => array( 'aria-level' => true ) ) ) ) );
 			} finally {
 				while ( ob_get_level() > $wopb_buffer_level_1 ) {
 					if ( ! ob_end_clean() ) {
