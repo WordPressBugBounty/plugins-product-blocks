@@ -45,16 +45,9 @@ class Shortcode {
 		$pre_content = '';
 		$id          = is_numeric( $atts['id'] ) ? absint( $atts['id'] ) : 0;
 		if ( $id && ! in_array( $id, self::$rendering, true ) && count( self::$rendering ) < self::MAX_DEPTH ) {
-			$content_post = get_post( $id );
-			if ( $content_post && 'publish' === $content_post->post_status && '' === $content_post->post_password && $this->is_allowed_post_type( $content_post->post_type ) ) {
-				do_action(
-					'wopb_enqueue_wowstore_block_css',
-					array(
-						'post_id' => $id,
-						'css'     => '',
-					)
-				);
-				wopb_function()->enqueue_post_css( $id, true );
+			$content_post = self::get_renderable_post( $id );
+			if ( $content_post ) {
+				self::enqueue_template_css( $id );
 
 				// Breakdance builder support for its shortcode render
 				$current_url            = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_url( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
@@ -86,6 +79,43 @@ class Shortcode {
 	}
 
 	/**
+	 * The post the shortcode may render: published, not password protected, and of an allowed type.
+	 *
+	 * @since v.4.6.11
+	 * @param int $id Post ID from the shortcode.
+	 * @return \WP_Post|null
+	 */
+	public static function get_renderable_post( $id ) {
+		$content_post = get_post( absint( $id ) );
+		if ( $content_post && 'publish' === $content_post->post_status && '' === $content_post->post_password && self::is_allowed_post_type( $content_post->post_type ) ) {
+			return $content_post;
+		}
+		return null;
+	}
+
+	/**
+	 * Enqueue the files and the stored block CSS a rendered template uses.
+	 *
+	 * Runs when the shortcode renders, and earlier on `wp_enqueue_scripts` for shortcodes
+	 * found in the page (Styles::enqueue_shortcode_template_css) so the CSS prints in the head.
+	 * Enqueueing twice does nothing.
+	 *
+	 * @since v.4.6.11
+	 * @param int $id Template (post) ID; must have passed get_renderable_post().
+	 * @return void
+	 */
+	public static function enqueue_template_css( $id ) {
+		do_action(
+			'wopb_enqueue_wowstore_block_css',
+			array(
+				'post_id' => $id,
+				'css'     => '',
+			)
+		);
+		wopb_function()->enqueue_post_css( $id, true );
+	}
+
+	/**
 	 * Allowed HTML for rendered template content: the shared form list plus the SVG and microdata attributes the blocks print.
 	 *
 	 * @return array
@@ -114,7 +144,7 @@ class Shortcode {
 	 * @param string $post_type Post type.
 	 * @return bool
 	 */
-	private function is_allowed_post_type( $post_type ) {
+	private static function is_allowed_post_type( $post_type ) {
 		return 'wopb_templates' === $post_type || is_post_type_viewable( $post_type );
 	}
 }

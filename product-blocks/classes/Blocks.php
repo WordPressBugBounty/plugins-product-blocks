@@ -276,7 +276,8 @@ class Blocks {
 		if ( ! in_array( $post->post_type, $embedded_types, true ) && ! is_post_type_viewable( $post->post_type ) ) {
 			return array();
 		}
-		if ( 'publish' !== $post->post_status && ! current_user_can( 'edit_post', $post->ID ) ) {
+		// An unregistered post type (e.g. wopb_builder while the Builder add-on is off) cannot be checked with edit_post.
+		if ( 'publish' !== $post->post_status && ( ! post_type_exists( $post->post_type ) || ! current_user_can( 'edit_post', $post->ID ) ) ) {
 			return array();
 		}
 		if ( post_password_required( $post ) ) {

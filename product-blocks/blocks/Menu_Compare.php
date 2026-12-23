@@ -38,6 +38,7 @@ class Menu_Compare {
 	 */
 	public function content( $attr, $noAjax = false ) {
 		$attr = wp_parse_args( $attr, $this->get_attributes() );
+		$attr['blockId'] = isset( $attr['blockId'] ) ? $attr['blockId'] : ''; // Blocks rendered before the editor gave them an id.
 
 		$wrapper_before    = '';
 		$block_name        = 'menu-compare';

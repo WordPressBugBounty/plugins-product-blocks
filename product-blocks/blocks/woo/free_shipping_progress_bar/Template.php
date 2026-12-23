@@ -24,12 +24,15 @@ if ( ! empty( $free_shipping_instance_id ) ) {
 	}
 }
 
-function wopb_free_shipping_progress_bar( $free_shipping_progress, $attr ) {
-	$html      = '';
-	$html     .= '<div class="wopb-progress-area ">';
-		$html .= '<div class="wopb-progress-bar-filled" style="width:' . esc_attr( $free_shipping_progress ) . '%;"></div>';
-	$html     .= '</div>';
-	return $attr['showProgress'] ? $html : '';
+if ( ! function_exists( 'wopb_free_shipping_progress_bar' ) ) {
+	// Declared once; this template runs again for every bar on the page.
+	function wopb_free_shipping_progress_bar( $free_shipping_progress, $attr ) {
+		$html      = '';
+		$html     .= '<div class="wopb-progress-area ">';
+			$html .= '<div class="wopb-progress-bar-filled" style="width:' . esc_attr( $free_shipping_progress ) . '%;"></div>';
+		$html     .= '</div>';
+		return $attr['showProgress'] ? $html : '';
+	}
 }
 
 ?>

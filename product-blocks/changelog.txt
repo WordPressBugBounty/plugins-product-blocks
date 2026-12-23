@@ -1,4 +1,22 @@
 == Changelog ==
+= 4.6.11 - 23 December 2026 =
+* Fix: WowStore no longer moves or hides other plugins' admin notices on its dashboard. On the Woo Builder page, admin notices show at the bottom.
+* Fix: "Auto" alignment follows the text direction on RTL sites, heading decorations included.
+* Fix: Block styles load in the page head with Bricks, Divi, Elementor, Beaver Builder and themes that print products from PHP, so pages no longer show unstyled products first.
+* Fix: The WowStore Divi module showed as a raw shortcode on Divi 4.10+ and Divi 5 when the add-on was turned on after activation.
+* Fix: [product_blocks id="N"] in Elementor Shortcode and Text widgets loaded without its styles.
+* Fix: A second Free Shipping bar on the same page was empty.
+* Fix: Sales Push Notification stopped working on pages without other WowStore blocks.
+* Fix: Builder templates stopped applying while WordPress suspended cache additions, for example during an import.
+* Fix: The sale badge of a variable product shows its largest variation discount, and a product's sale badge is no longer carried over to the next product.
+* Fix: Product Review "Hide Heading" didn't hide the reply form heading.
+* Fix: My Account content colour also applies to paragraphs and addresses.
+* Fix: The Checkout Coupon input radius setting didn't apply.
+* Fix: The Quick View gallery covered the product summary in narrow desktop windows and on iPads.
+* Fix: Variation swatches printed duplicate element IDs when several products were on one page.
+* Fix: Product names with brackets show as text in breadcrumbs and Add to Cart labels.
+* Fix: Product Tab links show a visible focus outline for keyboard users.
+
 = 4.6.10 - 21 December 2026 =
 * Security: Hardened the output of the Cart, My Account, Checkout, Thank You, Archive Title, Product Review, Product Tab and product title blocks against shortcode injection.
 * Fix: Add to cart with a non-numeric quantity caused a critical error on the cart; a negative quantity is now refused, as in WooCommerce.

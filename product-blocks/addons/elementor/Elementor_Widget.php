@@ -79,6 +79,9 @@ class ProductX_Widget extends \Elementor\Widget_Base {
 			// The editor renders widgets through admin-ajax.php; its preview also needs the template CSS inline.
 			if ( wp_doing_ajax() || $this->wopb_is_editor_request() ) {
 				wopb_function()->print_post_css( $id, true );
+			} else {
+				// Storefront: usually queued in the head already (WOPB_Elementor_Extension::enqueue_widget_template_css); otherwise printed in the footer.
+				wopb_function()->enqueue_post_css( $id, true );
 			}
 			echo '<div class="wopb-shortcode" data-postid="' . esc_attr( $id ) . '">';
 				$args      = array(

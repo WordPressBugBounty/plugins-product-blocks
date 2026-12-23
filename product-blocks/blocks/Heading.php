@@ -40,6 +40,7 @@ class Heading {
 	 */
 	public function content( $attr, $noAjax = false ) {
 		$attr                = wp_parse_args( $attr, $this->get_attributes() );
+		$attr['blockId'] = isset( $attr['blockId'] ) ? $attr['blockId'] : ''; // Blocks rendered before the editor gave them an id.
 		$wraper_before       = '';
 		$block_name          = 'heading';
 		$attr['headingShow'] = true;

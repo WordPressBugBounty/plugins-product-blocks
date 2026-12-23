@@ -45,7 +45,8 @@ class Product_Breadcrumb {
 			try {
 				$settings = isset( $attr['breadcrumbSeparator'] ) ? array( 'delimiter' => '<span class="breadcrumb-separator" >' . esc_html( $attr['breadcrumbSeparator'] ) . '</span>' ) : array();
 				woocommerce_breadcrumb( $settings );
-				$content .= wp_kses( ob_get_clean(), wopb_function()->allowed_form_html() );
+				// Product and category names may hold brackets: print them as text, as the Product Title block does.
+				$content .= wopb_function()->escape_shortcodes( wp_kses( ob_get_clean(), wopb_function()->allowed_form_html() ) );
 			} finally {
 				while ( ob_get_level() > $wopb_buffer_level_1 ) {
 					if ( ! ob_end_clean() ) {

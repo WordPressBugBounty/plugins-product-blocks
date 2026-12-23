@@ -3385,7 +3385,7 @@ class Functions {
 		}
 
 		$attributes = array(
-			'aria-label'       => $product->add_to_cart_description(),
+			'aria-label'       => $this->escape_shortcodes( $product->add_to_cart_description() ), // The product name may hold brackets.
 			'data-quantity'    => '1',
 			'data-product_id'  => $product->get_id(),
 			'data-product_sku' => $product->get_sku(),

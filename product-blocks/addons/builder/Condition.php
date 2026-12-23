@@ -98,8 +98,9 @@ class Condition {
 	public function checkfor_header_footer() {
 		$this->theme_name     = get_template();
 		$this->is_block_theme = wp_is_block_theme();
-		$header_id            = wopb_function()->conditions( 'header' );
-		$footer_id            = wopb_function()->conditions( 'footer' );
+		$conditions           = $this->published_conditions();
+		$header_id            = wopb_function()->conditions( 'header', $conditions );
+		$footer_id            = wopb_function()->conditions( 'footer', $conditions );
 		global $WOPB_HEADER_ID;
 		global $WOPB_FOOTER_ID;
 
@@ -256,7 +257,55 @@ class Condition {
 	}
 
 	public function include_builder_files( $template ) {
-		$includes = wopb_function()->conditions( 'includes' );
+		$includes = wopb_function()->conditions( 'includes', $this->published_conditions() );
 		return $includes ? $includes : $template;
+	}
+
+	/**
+	 * Builder conditions limited to published templates, built once per request.
+	 *
+	 * wopb_function()->conditions() only picks a template whose status is "publish", and reads the
+	 * status of every template in the conditions option one post at a time (a query each, repeated for
+	 * deleted ones). Here every template post is loaded with a single query and the templates that can
+	 * never be picked (deleted, draft, trashed...) are left out, so the chosen template is the same.
+	 *
+	 * @return array
+	 */
+	private function published_conditions() {
+		static $published = null;
+		if ( null !== $published ) {
+			return $published;
+		}
+		$conditions = get_option( 'wopb_builder_conditions', array() );
+		if ( ! is_array( $conditions ) || empty( $conditions ) ) {
+			$published = $conditions;
+			return $published;
+		}
+		$ids = array();
+		foreach ( $conditions as $templates ) {
+			if ( is_array( $templates ) ) {
+				foreach ( array_keys( $templates ) as $id ) {
+					if ( absint( $id ) ) {
+						$ids[ absint( $id ) ] = absint( $id );
+					}
+				}
+			}
+		}
+		if ( $ids ) {
+			_prime_post_caches( array_values( $ids ), false, false );
+		}
+		foreach ( $conditions as $type => $templates ) {
+			if ( ! is_array( $templates ) ) {
+				continue;
+			}
+			foreach ( array_keys( $templates ) as $id ) {
+				// Primed above, so this reads from the cache (it still works when cache additions are suspended).
+				if ( ! absint( $id ) || 'publish' !== get_post_status( absint( $id ) ) ) {
+					unset( $conditions[ $type ][ $id ] );
+				}
+			}
+		}
+		$published = $conditions;
+		return $published;
 	}
 }

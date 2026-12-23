@@ -775,6 +775,8 @@ class VariationSwatches {
 							'product'    => $product,
 							'selected'   => '',
 							'is_archive' => true,
+							// WooCommerce's default id is the attribute name (e.g. "pa_color"), repeated by every card on the page.
+							'id'         => wp_unique_id( 'wopb-' . sanitize_title( $attribute ) . '-' . $product->get_id() . '-' ),
 						)
 					);
 					$dropdown_variation_attribute = ob_get_clean();

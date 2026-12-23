@@ -32,67 +32,10 @@ class Options {
 	public function __construct() {
 		add_action( 'admin_menu', array( $this, 'menu_page_callback' ) );
 		add_action( 'admin_menu', array( self::class, 'move_go_pro_submenu_last' ), PHP_INT_MAX );
-		add_action( 'in_admin_header', array( $this, 'relocate_notices' ) );
 		add_filter( 'plugin_row_meta', array( $this, 'plugin_settings_meta' ), 10, 2 );
 		add_filter( 'plugin_action_links_' . WOPB_BASE, array( $this, 'plugin_action_links_callback' ) );
 		add_action( 'add_meta_boxes', array( $this, 'single_product_meta_box' ) );
 	}
-
-	/**
-	 * Notice callbacks other plugins hooked above the dashboard, held until the dashboard has printed.
-	 *
-	 * @var array
-	 */
-	private static $held_notice_hooks = array();
-
-	/**
-	 * Hold other plugins' admin notices so they print below the WowStore dashboard instead of above it.
-	 *
-	 * This screen is a full-width React app (Builder, Template Kits, Settings). A notice of unknown
-	 * height and markup printed above it pushes the app's header and builder canvas out of place.
-	 * Nothing is removed and no output is buffered: the notice callbacks are taken off the hooks before
-	 * WordPress runs them, and `wowstore_dashboard()` runs them again under the app, so each notice
-	 * prints itself with its own buttons and scripts. Every other admin screen is untouched.
-	 *
-	 * @since v.1.0.0
-	 * @return void
-	 */
-	public static function relocate_notices() {
-		if ( wopb_function()->get_screen() !== 'wopb-settings' ) {
-			return;
-		}
-		global $wp_filter;
-		foreach ( array( 'admin_notices', 'all_admin_notices' ) as $hook ) {
-			if ( ! empty( $wp_filter[ $hook ]->callbacks ) ) {
-				self::$held_notice_hooks[ $hook ] = $wp_filter[ $hook ]->callbacks;
-				remove_all_actions( $hook );
-			}
-		}
-	}
-
-	/**
-	 * Print the notices held by `relocate_notices()`.
-	 *
-	 * @since 4.6.0
-	 * @return void
-	 */
-	private static function print_held_notices() {
-		if ( empty( self::$held_notice_hooks ) ) {
-			return;
-		}
-		echo '<div class="wopb-admin-notices" style="margin:20px 20px 0 2px;">';
-		// Run the held callbacks directly, in hook and priority order, with the arguments `do_action()` would pass.
-		foreach ( self::$held_notice_hooks as $priorities ) {
-			foreach ( $priorities as $callbacks ) {
-				foreach ( $callbacks as $callback ) {
-					call_user_func_array( $callback['function'], array_slice( array( '' ), 0, (int) $callback['accepted_args'] ) );
-				}
-			}
-		}
-		echo '</div>';
-		self::$held_notice_hooks = array();
-	}
-
 
 	/**
 	 * Plugins Settings Meta Menu Add
@@ -140,7 +83,7 @@ class Options {
 				$url  = $promo['url'];
 			}
 
-			$upgrade_link['wopb_pro'] = '<a style="color: #e83838; font-weight: bold;" target="_blank" href="' . esc_url( $url ) . '">' . esc_html( $text ) . '</a>';
+			$upgrade_link['wopb_pro'] = '<a style="color: #e83838; font-weight: bold;" target="_blank" rel="noopener noreferrer" href="' . esc_url( $url ) . '">' . esc_html( $text ) . '</a>';
 		}
 
 		return array_merge( $setting_link, $links, $upgrade_link );
@@ -264,7 +207,7 @@ class Options {
 		ob_start();
 		try {
 			?>
-			<a href="<?php echo esc_url( $url ); ?>" target="_blank" class="wopb-go-pro">
+			<a href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener noreferrer" class="wopb-go-pro">
 				<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
 					<path d="M2.86 6.553a.5.5 0 01.823-.482l3.02 2.745c.196.178.506.13.64-.098L9.64 4.779a.417.417 0 01.72 0l2.297 3.939a.417.417 0 00.64.098l3.02-2.745a.5.5 0 01.823.482l-1.99 8.63a.833.833 0 01-.813.646H5.663a.833.833 0 01-.812-.646L2.86 6.553z" stroke="currentColor" stroke-width="1.5"></path>
 				</svg>
@@ -308,8 +251,6 @@ class Options {
 	 */
 	public static function wowstore_dashboard() {
 		echo '<div id="wopb-dashboard"></div>';
-
-		self::print_held_notices();
 	}
 
 	/**

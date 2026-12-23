@@ -69,6 +69,7 @@ class Product_Category_1 {
 	public function content( $attr, $noAjax = false ) {
 
 		$attr = wp_parse_args( $attr, $this->get_attributes() );
+		$attr['blockId'] = isset( $attr['blockId'] ) ? $attr['blockId'] : ''; // Blocks rendered before the editor gave them an id.
 
 		if ( ! $noAjax ) {
 			$paged         = is_front_page() ? get_query_var( 'page' ) : get_query_var( 'paged' );

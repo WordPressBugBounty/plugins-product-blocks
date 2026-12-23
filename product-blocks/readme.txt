@@ -4,7 +4,7 @@ Tags: woocommerce builder, woocommerce blocks, woocommerce wishlist, variation s
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 4.6.10
+Stable tag: 4.6.11
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -263,6 +263,24 @@ WowStore includes open source libraries (React, Slick, flexMenu and others) unde
 9. WooCommerce Compare
 
 == Changelog ==
+= 4.6.11 - 23 December 2026 =
+* Fix: WowStore no longer moves or hides other plugins' admin notices on its dashboard. On the Woo Builder page, admin notices show at the bottom.
+* Fix: "Auto" alignment follows the text direction on RTL sites, heading decorations included.
+* Fix: Block styles load in the page head with Bricks, Divi, Elementor, Beaver Builder and themes that print products from PHP, so pages no longer show unstyled products first.
+* Fix: The WowStore Divi module showed as a raw shortcode on Divi 4.10+ and Divi 5 when the add-on was turned on after activation.
+* Fix: [product_blocks id="N"] in Elementor Shortcode and Text widgets loaded without its styles.
+* Fix: A second Free Shipping bar on the same page was empty.
+* Fix: Sales Push Notification stopped working on pages without other WowStore blocks.
+* Fix: Builder templates stopped applying while WordPress suspended cache additions, for example during an import.
+* Fix: The sale badge of a variable product shows its largest variation discount, and a product's sale badge is no longer carried over to the next product.
+* Fix: Product Review "Hide Heading" didn't hide the reply form heading.
+* Fix: My Account content colour also applies to paragraphs and addresses.
+* Fix: The Checkout Coupon input radius setting didn't apply.
+* Fix: The Quick View gallery covered the product summary in narrow desktop windows and on iPads.
+* Fix: Variation swatches printed duplicate element IDs when several products were on one page.
+* Fix: Product names with brackets show as text in breadcrumbs and Add to Cart labels.
+* Fix: Product Tab links show a visible focus outline for keyboard users.
+
 = 4.6.10 - 21 December 2026 =
 * Security: Hardened the output of the Cart, My Account, Checkout, Thank You, Archive Title, Product Review, Product Tab and product title blocks against shortcode injection.
 * Fix: Add to cart with a non-numeric quantity caused a critical error on the cart; a negative quantity is now refused, as in WooCommerce.
@@ -287,23 +305,5 @@ WowStore includes open source libraries (React, Slick, flexMenu and others) unde
 * Fix: PHP warnings in two admin REST requests sent without parameters.
 * Update: Coding standard fixes and an updated translation template.
 
-= 4.6.9 - 17 December 2026 =
-* New: Archive Title block shows the search result count in the Product Search template.
-* Update: Builder dashboard shows icons on Set to Draft / Set to Publish and a colored status dot beside each template.
-* Update: Tested up to WordPress 7.2.
-* Fix: Cart, Checkout, My Account and Thank You builder blocks were cut off after the first noscript tag on WordPress 7.2.
-* Fix: Product Stock block wasn't showing on the front end. Custom labels now show by default, tracked products keep the "5 in stock" quantity, and themes such as Astra show the block's label.
-* Fix: Edited labels in repeatable settings, such as Product Filter items, weren't saved, so the front end kept the old text.
-* Fix: Non-AJAX pagination in Builder templates (e.g. /shop/page/4/) led to a 404 page.
-* Fix: Flip image and image gallery stopped working after applying a filter or AJAX pagination.
-* Fix: Quick View layout issues: no sideways scrolling on mobile, a full-width Buy Now button and an outlined View Details button.
-* Fix: Quick View hides Buy Now for variable products and keeps Add to Cart disabled until a full variation is selected.
-* Fix: Quick View no longer adds the product to the cart twice after the popup is reopened.
-* Fix: Quick View's Add to Cart button uses the single product button text.
-* Fix: Product Category #1 and #2 no longer show an empty description box.
-* Fix: Empty padding and margin settings no longer print zero values that override other styles.
-* Fix: Style settings that didn't apply: List icon, text and subtext colors; Social Share label, icon size and radius; Product Tab padding; Column width in row direction.
-* Fix: Product Grid #2 shows the Hot badge only on featured products.
-* Fix: Checkout Shipping "Ship to a different address" checkbox tick alignment.
 
 [See changelog for all versions](https://plugins.svn.wordpress.org/product-blocks/trunk/changelog.txt).

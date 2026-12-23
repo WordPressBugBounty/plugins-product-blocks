@@ -49,7 +49,8 @@ class Free_Shipping_Progress_Bar {
 						ob_start();
 						try {
 							// if cart and customer is set the block should render normally.
-							require_once WOPB_PATH . 'blocks/woo/free_shipping_progress_bar/Template.php';
+							// Included each time, so every bar on the page renders, not only the first.
+							include WOPB_PATH . 'blocks/woo/free_shipping_progress_bar/Template.php';
 							$content .= wp_kses( ob_get_clean(), wopb_function()->allowed_form_html() );
 						} finally {
 							while ( ob_get_level() > $wopb_buffer_level_1 ) {

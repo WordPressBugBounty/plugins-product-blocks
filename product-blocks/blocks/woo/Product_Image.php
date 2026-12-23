@@ -57,9 +57,25 @@ class Product_Image {
 
 			global $productx_sales;
 			global $wopb_sales_text;
-			$sales      = $product->get_sale_price();
-			$regular    = $product->get_regular_price();
-			$percentage = ( $sales && (float) $regular > 0 ) ? round( ( ( $regular - $sales ) / $regular ) * 100 ) : 0;
+			// Start empty for every block, so a previous product's sale tag is never reused.
+			$productx_sales = '';
+			if ( $product->is_type( 'variable' ) ) {
+				// Variable parents have no own prices: use the largest discount among the visible variations.
+				$percentage = 0;
+				if ( $product->is_on_sale() ) {
+					$variation_prices = $product->get_variation_prices( true );
+					foreach ( $variation_prices['regular_price'] as $variation_id => $variation_regular ) {
+						$variation_sale = isset( $variation_prices['sale_price'][ $variation_id ] ) ? (float) $variation_prices['sale_price'][ $variation_id ] : 0;
+						if ( (float) $variation_regular > 0 && $variation_sale < (float) $variation_regular ) {
+							$percentage = max( $percentage, round( ( ( (float) $variation_regular - $variation_sale ) / (float) $variation_regular ) * 100 ) );
+						}
+					}
+				}
+			} else {
+				$sales      = $product->get_sale_price();
+				$regular    = $product->get_regular_price();
+				$percentage = ( $sales && (float) $regular > 0 ) ? round( ( ( $regular - $sales ) / $regular ) * 100 ) : 0;
+			}
 			if ( $attr['showSale'] && $percentage ) {
 				$wopb_sales_text = 'textDigit' === $attr['saleDesign'] ? '-' . esc_attr( $percentage ) . '% ' . esc_attr( $attr['saleText'] ) : ( 'digit' === $attr['saleDesign'] ? '-' . esc_attr( $percentage ) . '%' : esc_attr( $attr['saleText'] ) );
 				$flash_sale          = array( $this, 'sale_flash_html' );

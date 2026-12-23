@@ -16,5 +16,5 @@
 		'wp-private-apis',
 		'wp-theme'
 	),
-	'version' => '71eb29cf11a5daa5014b'
+	'version' => '44eb3edf35debca8b178'
 );

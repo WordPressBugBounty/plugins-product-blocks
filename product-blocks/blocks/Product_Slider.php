@@ -78,6 +78,7 @@ class Product_Slider {
 			$block_name    = 'product-slider';
 			$wraper_before = $wraper_after = $post_loop = '';
 			$attr          = wp_parse_args( $attr, $this->get_attributes() );
+			$attr['blockId'] = isset( $attr['blockId'] ) ? $attr['blockId'] : ''; // Blocks rendered before the editor gave them an id.
 			$recent_posts  = new \WP_Query( wopb_function()->get_query( $attr ) );
 
 			$slider_attr = wc_implode_html_attributes(
